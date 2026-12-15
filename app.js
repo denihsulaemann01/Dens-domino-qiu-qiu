@@ -1,6 +1,6 @@
 /* Domino Qiu Qiu Online — MVP berbasis Supabase Realtime.
    Isi SUPABASE_URL dan SUPABASE_ANON_KEY di bawah sebelum dipublikasikan. */
-const SUPABASE_URL = "https://tjljniubbsjclkdytwgl.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://tjljniubbsjclkdytwgl.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_Y2UeZ_BDZgPBVa5Mg4PpfA_j6T1-BHe";
 
 const $ = (id) => document.getElementById(id);
