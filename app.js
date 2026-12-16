@@ -35,10 +35,10 @@ async function enterRoom(room,isHost){
       state.connected=true;setConnection(true,"Terhubung");
       if(isHost){
         state.hostId=state.playerId;
-        state.players=[{id:state.playerId,name:state.name,seat:0}];
+        state.players=[{id:state.playerId,name:state.name,seat:0,userId:state.user?.id||null}];
         await send("state",publicState());
       }else{
-        await send("join",{id:state.playerId,name:state.name});
+        await send("join",{id:state.playerId,name:state.name,userId:state.user?.id||null});
         setTimeout(()=>{if(state.players.length===0)toast("Belum ada host. Periksa kode room.");},3500);
       }
       showGame();render();
@@ -59,7 +59,7 @@ function handleMessage(msg){
     if(state.phase!=="waiting"){send("error",{message:"Permainan sudah dimulai."},msg.from);return}
     if(state.players.length>=MAX_PLAYERS){send("error",{message:"Meja sudah penuh."},msg.from);return}
     if(!state.players.some(p=>p.id===msg.data.id)){
-      state.players.push({id:msg.data.id,name:String(msg.data.name||"Pemain").slice(0,16),seat:state.players.length});
+      state.players.push({id:msg.data.id,userId:msg.data.userId||null,name:String(msg.data.name||"Pemain").slice(0,16),seat:state.players.length});
       send("state",publicState());toast(msg.data.name+" bergabung.");
     }
     return;
@@ -230,6 +230,7 @@ async function refreshChipHistory(){
   if(!state.user){el.innerHTML='<p class="hint">Belum ada riwayat.</p>';return;}
   const {data,error}=await state.client.from("chip_transactions")
     .select("id,kind,from_user,to_user,amount,created_at")
+    .or(`from_user.eq.${state.user.id},to_user.eq.${state.user.id}`)
     .order("created_at",{ascending:false}).limit(20);
   if(error){el.innerHTML='<p class="hint">Riwayat belum dapat dimuat.</p>';return;}
   if(!data||data.length===0){el.innerHTML='<p class="hint">Belum ada transaksi chip.</p>';return;}
