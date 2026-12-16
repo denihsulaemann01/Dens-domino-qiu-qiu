@@ -297,5 +297,76 @@ $("logoutButton").addEventListener("click",async()=>{
   if(error){toast("Logout gagal: "+error.message);return;}
   toast("Kamu sudah logout.");setConnection(false,"Belum login");
 });
+
+/* MENU CEPAT, TEMAN, DAN UNDANGAN ROOM */
+(()=>{
+ const menu=$("quickMenu"),toggle=$("menuToggle"),transfer=$("transferMenuSlot");
+ const transferBox=document.querySelector(".transfer-box");
+ if(transferBox&&transfer)transfer.appendChild(transferBox);
+ toggle?.addEventListener("click",()=>menu.classList.toggle("hidden"));
+ document.addEventListener("click",e=>{if(menu&&!menu.contains(e.target)&&e.target!==toggle)menu.classList.add("hidden")});
+ const reqEl=$("friendRequests"),friendsEl=$("friendsList"),inviteEl=$("roomInviteList"),pendingEl=$("pendingInvites");
+ let invitePollBusy=false;
+ const safe=escapeHtml;
+ async function loadFriends(){
+  if(!state.user||!state.client){friendsEl.innerHTML='<p class="hint">Login untuk melihat teman.</p>';return}
+  const [fr,requests]=await Promise.all([
+   state.client.rpc("list_friends"),state.client.rpc("list_friend_requests")
+  ]);
+  if(fr.error){friendsEl.innerHTML='<p class="hint">Jalankan SQL fitur teman di Supabase terlebih dahulu.</p>';return}
+  const list=fr.data||[];
+  friendsEl.innerHTML='<div class="friend-subtitle">DAFTAR TEMAN ('+list.length+')</div>'+(list.length?list.map(f=>'<div class="friend-row"><div><b>'+safe(f.username)+'</b><small>ID: '+safe(f.player_id)+'</small></div><div class="friend-actions">'+(state.isHost&&state.dbMatchId?'<button data-invite="'+f.friend_user_id+'">Undang</button>':'')+'<button class="remove-friend" data-remove="'+f.friend_user_id+'">Hapus</button></div></div>').join(''):'<p class="hint">Belum ada teman. Tambahkan menggunakan ID pemain.</p>');
+  if(requests.error){reqEl.innerHTML='<p class="hint">Permintaan teman belum dapat dimuat.</p>';return}
+  const rs=requests.data||[];
+  reqEl.innerHTML=rs.length?'<div class="friend-subtitle">PERMINTAAN TEMAN</div>'+rs.map(r=>'<div class="friend-row"><div><b>'+safe(r.username)+'</b><small>ID: '+safe(r.player_id)+' · '+(r.direction==='incoming'?'Masuk':'Terkirim')+'</small></div><div class="friend-actions">'+(r.direction==='incoming'?'<button data-accept-friend="'+r.request_id+'">Terima</button><button data-decline-friend="'+r.request_id+'">Tolak</button>':'Menunggu')+'</div></div>').join(''):'';
+  inviteEl.innerHTML=state.isHost&&state.dbMatchId?'<p class="hint">Tekan Undang di samping nama teman untuk mengirim undangan ke room ini.</p>':'';
+ }
+ $("addFriendForm")?.addEventListener("submit",async e=>{
+  e.preventDefault();if(!state.user){toast("Login terlebih dahulu.");return}
+  const id=Number($("addFriendId").value);if(!Number.isSafeInteger(id)||id<=0){toast("Masukkan ID pemain yang valid.");return}
+  const {error}=await state.client.rpc("send_friend_request",{p_friend_player_id:id});
+  if(error){toast("Gagal menambah teman: "+error.message);return}
+  $("addFriendForm").reset();toast("Permintaan teman dikirim.");loadFriends();
+ });
+ menu?.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.acceptFriend||b.dataset.declineFriend){
+   const {error}=await state.client.rpc("respond_friend_request",{p_request_id:b.dataset.acceptFriend||b.dataset.declineFriend,p_accept:!!b.dataset.acceptFriend});
+   if(error)toast(error.message);else{toast(b.dataset.acceptFriend?"Permintaan teman diterima.":"Permintaan ditolak.");loadFriends()}return;
+  }
+  if(b.dataset.remove){
+   if(!confirm("Hapus teman ini?"))return;
+   const {error}=await state.client.rpc("remove_friend",{p_friend_user_id:b.dataset.remove});
+   if(error)toast(error.message);else{toast("Teman dihapus.");loadFriends()}return;
+  }
+  if(b.dataset.invite){
+   if(!state.dbMatchId||!state.isHost){toast("Buat room terlebih dahulu untuk mengundang teman.");return}
+   const {error}=await state.client.rpc("send_gaple_invite",{p_friend_user_id:b.dataset.invite,p_match_id:state.dbMatchId});
+   if(error)toast("Undangan gagal: "+error.message);else toast("Undangan room berhasil dikirim.");return;
+  }
+  if(b.dataset.acceptInvite||b.dataset.declineInvite){
+   const accept=!!b.dataset.acceptInvite;
+   const {data,error}=await state.client.rpc("respond_gaple_invite",{p_invite_id:b.dataset.acceptInvite||b.dataset.declineInvite,p_accept:accept});
+   if(error){toast(error.message);return}
+   if(accept){$("roomCodeInput").value=data;$("menuToggle").click();$("joinRoom").click()}
+   else toast("Undangan ditolak.");
+   pollInvites();
+  }
+ });
+ async function pollInvites(){
+  if(invitePollBusy||!state.user||!state.client)return;invitePollBusy=true;
+  try{
+   const {data,error}=await state.client.rpc("list_pending_gaple_invites");
+   if(error){pendingEl.innerHTML='<p class="hint">Undangan belum tersedia. Pastikan SQL teman sudah dijalankan.</p>';return}
+   const rows=data||[];
+   pendingEl.innerHTML=rows.length?'<div class="friend-subtitle">UNDANGAN ROOM</div>'+rows.map(i=>'<div class="friend-row"><div><b>'+safe(i.inviter_name)+'</b><small>Room: '+safe(i.room_code)+'</small></div><div class="friend-actions"><button data-accept-invite="'+i.invite_id+'">Gabung</button><button data-decline-invite="'+i.invite_id+'">Tolak</button></div></div>').join(''):'';
+  }finally{invitePollBusy=false}
+ }
+ const oldRefresh=refreshAccount;
+ refreshAccount=async function(user){await oldRefresh(user);if(user){await loadFriends();await pollInvites()}else{reqEl.innerHTML='';friendsEl.innerHTML='<p class="hint">Login untuk melihat teman.</p>';pendingEl.innerHTML=''}};
+ setInterval(pollInvites,10000);
+ window.loadGapleFriends=loadFriends;
+})();
+
 if(configReady())initAuth();else setConnection(false,"Atur koneksi Supabase");
 
