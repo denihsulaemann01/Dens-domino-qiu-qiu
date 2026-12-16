@@ -1,0 +1,300 @@
+/* Domino Qiu Qiu Online — MVP berbasis Supabase Realtime.
+   Isi SUPABASE_URL dan SUPABASE_ANON_KEY di bawah sebelum dipublikasikan. */
+const SUPABASE_URL = "https://tjljniubbsjclkdytwgl.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Y2UeZ_BDZgPBVa5Mg4PpfA_j6T1-BHe";
+
+const $ = (id) => document.getElementById(id);
+const state = { client:null, channel:null, room:null, playerId:null, name:null, hostId:null,
+  players:[], hand:[], phase:"waiting", revealedHands:null, chat:[], isHost:false, connected:false,
+  user:null, profile:null, balance:0, role:null };
+const MAX_PLAYERS = 4;
+const PIP_POS = {0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+
+function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function makeId(){return crypto.randomUUID ? crypto.randomUUID() : "p"+Math.random().toString(36).slice(2)+Date.now().toString(36)}
+function code(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function configReady(){return window.supabase && SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("ISI_") && SUPABASE_ANON_KEY.length>20 && !SUPABASE_ANON_KEY.includes("ISI_")}
+function setConnection(ok,label){$("connection").classList.toggle("online",ok);$("connection").querySelector("span").textContent=label}
+function playerName(){return ($("playerName").value.trim() || state.profile?.username || "Pemain").slice(0,16)}
+function ensureClient(){
+  if(!configReady()){toast("Atur URL dan Anon Key Supabase di app.js terlebih dahulu.");return false}
+  if(!state.client) state.client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  return true;
+}
+async function enterRoom(room,isHost){
+  if(!ensureClient()) return;
+  if(state.channel) await state.channel.unsubscribe();
+  state.room=room.toUpperCase();state.playerId=makeId();state.name=playerName();state.isHost=isHost;
+  state.players=[];state.hand=[];state.phase="waiting";state.revealedHands=null;state.chat=[];
+  const channel=state.client.channel("domino-room-"+state.room,{config:{broadcast:{self:false}}});
+  state.channel=channel;
+  channel.on("broadcast",{event:"message"},({payload})=>handleMessage(payload));
+  channel.subscribe(async status=>{
+    if(status==="SUBSCRIBED"){
+      state.connected=true;setConnection(true,"Terhubung");
+      if(isHost){
+        state.hostId=state.playerId;
+        state.players=[{id:state.playerId,name:state.name,seat:0}];
+        await send("state",publicState());
+      }else{
+        await send("join",{id:state.playerId,name:state.name});
+        setTimeout(()=>{if(state.players.length===0)toast("Belum ada host. Periksa kode room.");},3500);
+      }
+      showGame();render();
+    }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){state.connected=false;setConnection(false,"Koneksi terputus");}
+  });
+}
+function publicState(){
+  return {room:state.room,hostId:state.hostId,players:state.players,phase:state.phase,
+    revealedHands:state.revealedHands,handCount:state.phase==="waiting"?0:4,chat:state.chat.slice(-25)};
+}
+async function send(type,data,to=null){
+  if(!state.channel)return;
+  await state.channel.send({type:"broadcast",event:"message",payload:{type,data,from:state.playerId,to,room:state.room}});
+}
+function handleMessage(msg){
+  if(!msg||msg.room!==state.room||msg.from===state.playerId)return;
+  if(msg.type==="join"&&state.isHost){
+    if(state.phase!=="waiting"){send("error",{message:"Permainan sudah dimulai."},msg.from);return}
+    if(state.players.length>=MAX_PLAYERS){send("error",{message:"Meja sudah penuh."},msg.from);return}
+    if(!state.players.some(p=>p.id===msg.data.id)){
+      state.players.push({id:msg.data.id,name:String(msg.data.name||"Pemain").slice(0,16),seat:state.players.length});
+      send("state",publicState());toast(msg.data.name+" bergabung.");
+    }
+    return;
+  }
+  if(msg.to&&msg.to!==state.playerId)return;
+  if(msg.type==="state"){
+    const d=msg.data;state.hostId=d.hostId;state.isHost=state.playerId===d.hostId;
+    state.players=d.players||[];state.phase=d.phase;state.revealedHands=d.revealedHands||null;state.chat=d.chat||[];
+    render();return;
+  }
+  if(msg.type==="hand"){state.hand=msg.data.hand||[];render();return}
+  if(msg.type==="error"){toast(msg.data.message);return}
+  if(msg.type==="chat"){
+    state.chat.push(msg.data);state.chat=state.chat.slice(-25);renderChat();return;
+  }
+  if(msg.type==="request_state"&&state.isHost){send("state",publicState(),msg.from);if(state.phase==="playing")send("hand",{hand:state.hands?.[msg.from]||[]},msg.from);return}
+  if(msg.type==="start"&&state.isHost===false){state.phase="playing";state.revealedHands=null;render();return}
+  if(msg.type==="reveal"){
+    state.phase="revealed";state.revealedHands=msg.data.hands;state.hand=msg.data.hands[state.playerId]||state.hand;render();return;
+  }
+  if(msg.type==="next"&&state.isHost===false){state.phase="waiting";state.hand=[];state.revealedHands=null;render();return}
+}
+function showGame(){$("homeView").classList.add("hidden");$("gameView").classList.remove("hidden")}
+function render(){
+  $("roomCodeLabel").textContent=state.room||"------";
+  $("roundStatus").textContent=state.phase==="waiting"?"MENUNGGU PEMAIN":state.phase==="playing"?"KARTU DIBAGIKAN":"RONDE SELESAI";
+  $("tableSub").textContent=state.phase==="waiting"?"Bagikan kode meja ke temanmu":state.phase==="playing"?"Buka kartu saat semua siap":"Lihat hasil ronde";
+  $("startGame").classList.toggle("hidden",!state.isHost||state.phase!=="waiting");
+  $("nextRound").classList.toggle("hidden",!state.isHost||state.phase!=="revealed");
+  $("startGame").disabled=state.players.length<2;
+  $("gameHint").textContent=state.phase==="waiting"?(state.isHost?"Minimal 2 pemain untuk memulai.":"Menunggu host memulai permainan."):"Nilai kartu dihitung otomatis setelah kartu dibuka.";
+  $("handStatus").textContent=state.phase==="waiting"?"Menunggu permainan":state.phase==="playing"?"Kartu sudah dibagikan": "Kartu terbuka";
+  $("handCount").textContent=(state.hand.length||0)+" / 4";
+  renderSeats();renderHand();renderChat();
+}
+function renderSeats(){
+  const seats=$("seats");seats.innerHTML="";
+  state.players.forEach((p,i)=>{
+    const seat=document.createElement("div");seat.className="seat s"+(p.seat??i);
+    let detail=state.phase==="revealed"&&state.revealedHands?.[p.id]?scoreHand(state.revealedHands[p.id]).label:(p.id===state.hostId?"HOST":"PEMAIN");
+    if(state.phase==="playing")detail=p.id===state.playerId?"KARTU KAMU":"KARTU TERTUTUP";
+    seat.innerHTML=`<div class="avatar">${escapeHtml((p.name||"?")[0].toUpperCase())}</div><strong>${escapeHtml(p.name)}${p.id===state.playerId?" (Kamu)":""}</strong><small>${detail}</small>`;
+    seats.appendChild(seat);
+  });
+}
+function pipHalf(n){
+  const pos=PIP_POS[n]||[];return `<div class="half">${Array.from({length:9},(_,i)=>`<span class="${pos.includes(i)?"pip":""}"></span>`).join("")}</div>`;
+}
+function tileHTML(tile,back=false){
+  if(back)return `<div class="domino back"></div>`;
+  return `<div class="domino">${pipHalf(tile[0])}${pipHalf(tile[1])}</div>`;
+}
+function renderHand(){
+  const el=$("myHand");el.innerHTML="";
+  if(state.phase==="waiting"||!state.hand.length){el.innerHTML='<span class="hint">Kartu akan muncul di sini saat ronde dimulai.</span>';return}
+  if(state.phase==="revealed"&&state.revealedHands?.[state.playerId])state.hand=state.revealedHands[state.playerId];
+  state.hand.forEach(t=>el.insertAdjacentHTML("beforeend",tileHTML(t)));
+}
+function bestPairs(hand){
+  if(!hand||hand.length!==4)return null;
+  const sums=hand.map(t=>(t[0]+t[1])%10);
+  const options=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]].map(p=>{
+    const scores=p.map(pair=>(sums[pair[0]]+sums[pair[1]])%10).sort((a,b)=>b-a);
+    return {scores,total:hand.reduce((a,t)=>a+t[0]+t[1],0)};
+  });
+  options.sort((a,b)=>b.scores[0]-a.scores[0]||b.scores[1]-a.scores[1]||b.total-a.total);
+  return options[0];
+}
+function scoreHand(hand){
+  const s=bestPairs(hand);if(!s)return {label:"Belum ada kartu",scores:[0,0]};
+  const label=s.scores[0]===9&&s.scores[1]===9?"QIU QIU":`${s.scores[0]} • ${s.scores[1]}`;
+  return {label,scores:s.scores,total:s.total};
+}
+function compareHands(hands){
+  return Object.entries(hands).map(([id,hand])=>({id,...scoreHand(hand)})).sort((a,b)=>b.scores[0]-a.scores[0]||b.scores[1]-a.scores[1]||b.total-a.total);
+}
+function shuffledDeck(){
+  const deck=[];for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)deck.push([a,b]);
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  return deck;
+}
+async function startGame(){
+  if(!state.isHost||state.players.length<2)return;
+  const deck=shuffledDeck(),hands={};
+  state.players.forEach(p=>hands[p.id]=deck.splice(0,4));
+  state.hands=hands;state.phase="playing";state.revealedHands=null;state.hand=hands[state.playerId]||[];
+  await send("state",publicState());
+  await send("start",{});
+  for(const p of state.players)await send("hand",{hand:hands[p.id]},p.id);
+  render();toast("Kartu dibagikan!");
+}
+async function reveal(){
+  if(!state.isHost)return;
+  state.phase="revealed";state.revealedHands=state.hands;state.hand=state.hands[state.playerId]||[];
+  await send("state",publicState());
+  await send("reveal",{hands:state.hands});
+  render();
+  const ranking=compareHands(state.hands);const winner=ranking[0];
+  toast("Pemenang: "+(state.players.find(p=>p.id===winner.id)?.name||"Pemain")+" — "+winner.label);
+}
+async function nextRound(){
+  if(!state.isHost)return;
+  state.phase="waiting";state.hand=[];state.hands={};state.revealedHands=null;
+  await send("next",{});await send("state",publicState());render();
+}
+function renderChat(){
+  const el=$("chatMessages");el.innerHTML="";
+  state.chat.slice(-25).forEach(m=>{const p=document.createElement("p");p.innerHTML=`<b>${escapeHtml(m.name)}:</b> ${escapeHtml(m.text)}`;el.appendChild(p)});
+  el.scrollTop=el.scrollHeight;
+}
+function leaveRoom(){
+  if(state.channel)state.channel.unsubscribe();
+  state.channel=null;state.room=null;state.hand=[];state.players=[];state.phase="waiting";state.isHost=false;
+  $("gameView").classList.add("hidden");$("homeView").classList.remove("hidden");setConnection(false,"Belum terhubung");
+}
+$("createRoom").addEventListener("click",()=>{if(!canPlay())return;const room=code();enterRoom(room,true)});
+$("joinRoom").addEventListener("click",()=>{if(!canPlay())return;const room=$("roomCodeInput").value.trim().toUpperCase();if(room.length<4){toast("Masukkan kode room yang benar.");return}enterRoom(room,false)});
+$("copyCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(state.room);toast("Kode room disalin!")}catch(e){toast("Kode room: "+state.room)}});
+$("leaveRoom").addEventListener("click",leaveRoom);
+$("nextRound").addEventListener("click",nextRound);
+$("chatForm").addEventListener("submit",async e=>{e.preventDefault();const text=$("chatInput").value.trim();if(!text||!state.room)return;const m={name:state.name,text:text.slice(0,140)};state.chat.push(m);state.chat=state.chat.slice(-25);renderChat();$("chatInput").value="";await send("chat",m)});
+/* Host menampilkan tombol buka kartu setelah pembagian. */
+const oldRender=render;
+render=function(){oldRender();if(state.isHost&&state.phase==="playing"){$("startGame").classList.remove("hidden");$("startGame").textContent="Buka Semua Kartu";$("startGame").disabled=false;$("startGame").onclick=null;}else{$("startGame").textContent="Mulai Permainan";$("startGame").onclick=null}};
+$("startGame").addEventListener("click",()=>{if(!state.isHost)return;if(state.phase==="playing")reveal();else startGame()});
+// --- AUTENTIKASI SUPABASE ---
+function showAuthTab(tab){
+  const login=tab==="login";
+  $("loginForm").classList.toggle("hidden",!login);
+  $("signupForm").classList.toggle("hidden",login);
+  $("showLogin").classList.toggle("active",login);
+  $("showSignup").classList.toggle("active",!login);
+}
+function canPlay(){
+  if(!state.user){toast("Silakan login terlebih dahulu.");return false;}
+  if(state.role==="admin"){toast("Akun admin tidak digunakan untuk bermain.");return false;}
+  if(Number(state.balance)<=0){toast("Chip kamu 0. Kamu tidak bisa bermain.");return false;}
+  return true;
+}
+async function refreshAccount(user){
+  if(!user){
+    state.user=null;state.profile=null;state.balance=0;state.role=null;
+    $("authPanel").classList.remove("hidden");$("accountPanel").classList.add("hidden");$("lobbyPanel").classList.add("hidden");
+    return;
+  }
+  state.user=user;
+  const {data:profile,error:profileError}=await state.client.from("profiles").select("username,role,player_id").eq("id",user.id).single();
+  if(profileError){toast("Profil belum dapat dibaca: "+profileError.message);return;}
+  state.profile=profile;state.role=profile.role;
+  $("accountUsername").textContent=profile.username;
+  $("accountPlayerId").textContent=profile.role==="player" && profile.player_id!=null ? String(profile.player_id) : "ADMIN";
+  $("playerName").value=profile.username;
+  if(profile.role==="admin"){
+    state.balance=null;$("walletBalance").textContent="∞ (Admin)";
+  }else{
+    const {data:wallet,error:walletError}=await state.client.from("wallets").select("balance").eq("user_id",user.id).maybeSingle();
+    if(walletError){toast("Saldo belum dapat dibaca: "+walletError.message);return;}
+    state.balance=Number(wallet?.balance||0);$("walletBalance").textContent=state.balance.toLocaleString("id-ID")+" chip";
+  }
+  $("authPanel").classList.add("hidden");$("accountPanel").classList.remove("hidden");
+  $("lobbyPanel").classList.toggle("hidden",profile.role!=="player");
+  await refreshChipHistory();
+  setConnection(true,"Login: "+profile.username);
+}
+
+async function refreshChipHistory(){
+  const el=$("chipHistory");
+  if(!state.user){el.innerHTML='<p class="hint">Belum ada riwayat.</p>';return;}
+  const {data,error}=await state.client.from("chip_transactions")
+    .select("id,kind,from_user,to_user,amount,created_at")
+    .order("created_at",{ascending:false}).limit(20);
+  if(error){el.innerHTML='<p class="hint">Riwayat belum dapat dimuat.</p>';return;}
+  if(!data||data.length===0){el.innerHTML='<p class="hint">Belum ada transaksi chip.</p>';return;}
+  el.innerHTML=data.map(tx=>{
+    const incoming=tx.to_user===state.user.id;
+    const label=incoming?"Chip masuk":"Chip keluar";
+    const date=new Date(tx.created_at).toLocaleString("id-ID",{dateStyle:"short",timeStyle:"short"});
+    const sign=incoming?"+":"−";
+    return `<div class="history-item"><div><strong>${label}</strong><small>${date}</small></div><b class="${incoming?"history-in":"history-out"}">${sign}${Number(tx.amount).toLocaleString("id-ID")}</b></div>`;
+  }).join("");
+}
+$("transferForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!state.user||state.role!=="player"){toast("Fitur transfer hanya untuk pemain yang login.");return;}
+  const rawId=$("transferPlayerId").value.trim();
+  const playerId=Number(rawId);
+  const amount=Number($("transferAmount").value);
+  if(!/^\d+$/.test(rawId)||!Number.isSafeInteger(playerId)||playerId<=0){toast("Masukkan ID pemain angka yang valid.");return;}
+  if(!Number.isSafeInteger(amount)||amount<=0){toast("Jumlah chip harus bilangan bulat lebih dari 0.");return;}
+  const button=$("transferButton");button.disabled=true;button.textContent="Mengirim...";
+  try{
+    const {error}=await state.client.rpc("transfer_chips",{p_to_player_id:playerId,p_amount:amount});
+    if(error){toast("Transfer gagal: "+error.message);return;}
+    $("transferForm").reset();
+    await refreshAccount(state.user);
+    toast("Transfer chip berhasil dikirim.");
+  }catch(err){toast("Transfer gagal. Coba lagi.");}
+  finally{button.disabled=false;button.textContent="Kirim chip";}
+});
+async function initAuth(){
+  if(!ensureClient())return;
+  const {data,error}=await state.client.auth.getSession();
+  if(error){toast("Gagal memeriksa sesi: "+error.message);return;}
+  await refreshAccount(data.session?.user||null);
+  state.client.auth.onAuthStateChange((_event,session)=>{
+    setTimeout(()=>refreshAccount(session?.user||null),0);
+  });
+}
+$("showLogin").addEventListener("click",()=>showAuthTab("login"));
+$("showSignup").addEventListener("click",()=>showAuthTab("signup"));
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!ensureClient())return;
+  const email=$("loginEmail").value.trim();const password=$("loginPassword").value;
+  const {error}=await state.client.auth.signInWithPassword({email,password});
+  if(error){toast("Login gagal: "+error.message);return;}
+  $("loginForm").reset();toast("Login berhasil.");
+});
+$("signupForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!ensureClient())return;
+  const username=$("signupUsername").value.trim().toLowerCase();
+  const email=$("signupEmail").value.trim();const password=$("signupPassword").value;
+  if(!/^[a-z0-9_]{3,20}$/.test(username)){toast("Username 3–20 karakter: huruf kecil, angka, atau garis bawah.");return;}
+  if(password.length<6){toast("Password minimal 6 karakter.");return;}
+  const {data,error}=await state.client.auth.signUp({email,password,options:{data:{username}}});
+  if(error){toast("Pendaftaran gagal: "+error.message);return;}
+  $("signupForm").reset();
+  if(data.session){toast("Akun dibuat. Bonus 200 chip masuk jika wallet baru berhasil dibuat.");}
+  else{toast("Pendaftaran berhasil. Buka email untuk konfirmasi, lalu login.");showAuthTab("login");}
+});
+$("logoutButton").addEventListener("click",async()=>{
+  if(state.channel)await state.channel.unsubscribe();
+  state.channel=null;state.room=null;
+  const {error}=await state.client.auth.signOut();
+  if(error){toast("Logout gagal: "+error.message);return;}
+  toast("Kamu sudah logout.");setConnection(false,"Belum login");
+});
+if(configReady())initAuth();else setConnection(false,"Atur koneksi Supabase");
+
