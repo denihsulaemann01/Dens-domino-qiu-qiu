@@ -1,0 +1,1 @@
+/* Bot Gaple dikendalikan oleh gaple.js. File ini dipertahankan agar struktur upload lama tetap cocok. */
