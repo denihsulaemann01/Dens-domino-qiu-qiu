@@ -131,3 +131,34 @@ footer{color:#829b89;font-size:10px}
  .feature-row{gap:7px 9px;margin-top:23px}
  .feature-row span{font-size:9px;padding:7px 9px}
 }
+
+
+/* ===== HERO VISUAL BARU: ilustrasi kartu domino ===== */
+.hero{margin-top:clamp(28px,5vh,55px);max-width:790px}
+.hero-art{height:164px;position:relative;display:flex;justify-content:center;align-items:center;margin:0 auto 18px;perspective:700px}
+.art-glow{position:absolute;width:310px;height:115px;border-radius:50%;background:#7de83b33;filter:blur(34px)}
+.art-tile{position:absolute;width:66px;height:104px;border-radius:12px;background:linear-gradient(145deg,#fffef1,#d9dfc8);border:2px solid #e9d99d;box-shadow:0 12px 28px #0009,inset 0 1px #fff;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;color:#173b24;font-size:16px;text-shadow:none}
+.art-tile i{width:78%;height:1px;background:#9ca68d}
+.art-tile-main{z-index:2;width:76px;height:120px;transform:rotate(-5deg);font-size:18px;box-shadow:0 0 0 5px #d6b76b22,0 17px 36px #000b,0 0 32px #b4fa5a35}
+.art-tile-left{transform:translate(-65px,10px) rotate(-22deg);opacity:.9}
+.art-tile-right{transform:translate(65px,9px) rotate(20deg);opacity:.9}
+.art-spark{position:absolute;color:#f6d77c;text-shadow:0 0 15px #f6d77c88}
+.spark-one{left:calc(50% - 145px);top:24px;font-size:21px}.spark-two{left:calc(50% + 125px);bottom:18px;font-size:26px}
+.hero-kicker{position:relative}
+.hero h1{margin-top:16px}
+.auth-card{backdrop-filter:blur(12px)}
+.auth-tabs{padding:5px;background:#041a10;border:1px solid #83d94a22;border-radius:15px}
+.auth-tab{border-radius:11px}
+.auth-form label{font-size:10px;text-transform:uppercase}
+.auth-form input{background:linear-gradient(110deg,#041a10,#082317);border-color:#8cdb4a3d}
+.auth-submit{letter-spacing:.2px}
+@media(max-width:560px){
+ .hero{margin-top:27px}
+ .hero-art{height:140px;margin-bottom:13px}
+ .art-tile{width:57px;height:91px;border-radius:10px}
+ .art-tile-main{width:67px;height:108px}
+ .art-tile-left{transform:translate(-54px,9px) rotate(-22deg)}
+ .art-tile-right{transform:translate(54px,9px) rotate(20deg)}
+ .spark-one{left:calc(50% - 125px);top:20px}.spark-two{left:calc(50% + 110px);bottom:13px}
+ .hero h1{margin-top:15px}
+}
