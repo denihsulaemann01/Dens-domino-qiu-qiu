@@ -193,6 +193,13 @@ function showAuthTab(tab){
   $("showLogin").classList.toggle("active",login);
   $("showSignup").classList.toggle("active",!login);
 }
+function showRecoveryView(view){
+  $("authPanel").classList.remove("hidden");$("accountPanel").classList.add("hidden");$("lobbyPanel").classList.add("hidden");
+  $("loginForm").classList.toggle("hidden",view!=="login");$("signupForm").classList.add("hidden");
+  $("forgotPasswordForm").classList.toggle("hidden",view!=="forgot");$("resetPasswordForm").classList.toggle("hidden",view!=="reset");
+  $("showLogin").classList.toggle("active",view==="login");$("showSignup").classList.remove("active");
+  $("showLogin").classList.toggle("hidden",view!=="login");$("showSignup").classList.toggle("hidden",view!=="login");
+}
 function canPlay(){
   if(!state.user){toast("Silakan login terlebih dahulu.");return false;}
   if(state.role==="admin"){toast("Akun admin tidak digunakan untuk bermain.");return false;}
@@ -262,14 +269,49 @@ $("transferForm").addEventListener("submit",async e=>{
 });
 async function initAuth(){
   if(!ensureClient())return;
+  state.client.auth.onAuthStateChange((event,session)=>{
+    setTimeout(()=>{
+      if(event==="PASSWORD_RECOVERY"){showRecoveryView("reset");toast("Tautan pemulihan berhasil dibuka. Buat password baru.");}
+      else refreshAccount(session?.user||null);
+    },0);
+  });
   const {data,error}=await state.client.auth.getSession();
   if(error){toast("Gagal memeriksa sesi: "+error.message);return;}
-  await refreshAccount(data.session?.user||null);
-  state.client.auth.onAuthStateChange((_event,session)=>{
-    setTimeout(()=>refreshAccount(session?.user||null),0);
-  });
+  if(!window.location.hash.includes("type=recovery")) await refreshAccount(data.session?.user||null);
 }
 $("showLogin").addEventListener("click",()=>showAuthTab("login"));
+$("showForgotPassword").addEventListener("click",()=>showRecoveryView("forgot"));
+$("backToLoginFromForgot").addEventListener("click",()=>showRecoveryView("login"));
+$("forgotPasswordForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!ensureClient())return;
+  const email=$("recoveryEmail").value.trim();
+  const button=$("forgotPasswordForm").querySelector('button[type="submit"]');
+  button.disabled=true;button.textContent="Mengirim...";
+  try{
+    const redirectTo=window.location.origin+window.location.pathname;
+    const {error}=await state.client.auth.resetPasswordForEmail(email,{redirectTo});
+    if(error){toast("Gagal mengirim pemulihan: "+error.message);return;}
+    $("forgotPasswordForm").reset();toast("Tautan pemulihan dikirim. Periksa email kamu.");
+    showRecoveryView("login");
+  }catch(err){toast("Gagal mengirim pemulihan. Coba lagi.");}
+  finally{button.disabled=false;button.textContent="Kirim Tautan Pemulihan";}
+});
+$("resetPasswordForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!ensureClient())return;
+  const password=$("newPassword").value,confirmPassword=$("confirmNewPassword").value;
+  if(password.length<6){toast("Password minimal 6 karakter.");return;}
+  if(password!==confirmPassword){toast("Konfirmasi password tidak sama.");return;}
+  const button=$("resetPasswordForm").querySelector('button[type="submit"]');
+  button.disabled=true;button.textContent="Menyimpan...";
+  try{
+    const {error}=await state.client.auth.updateUser({password});
+    if(error){toast("Gagal menyimpan password: "+error.message);return;}
+    $("resetPasswordForm").reset();
+    await state.client.auth.signOut();
+    showRecoveryView("login");toast("Password berhasil diubah. Silakan login.");
+  }catch(err){toast("Gagal menyimpan password. Coba lagi.");}
+  finally{button.disabled=false;button.textContent="Simpan Password Baru";}
+});
 $("showSignup").addEventListener("click",()=>showAuthTab("signup"));
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!ensureClient())return;
