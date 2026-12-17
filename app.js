@@ -174,8 +174,10 @@ function renderChat(){
 function leaveRoom(){
   if(state.channel)state.channel.unsubscribe();
   state.channel=null;state.room=null;state.hand=[];state.players=[];state.phase="waiting";state.isHost=false;
-  $("gameView").classList.add("hidden");$("homeView").classList.remove("hidden");setConnection(false,"Belum terhubung");
+  $("gameView").classList.add("hidden");$("homeView").classList.remove("hidden");$("lobbyPanel").classList.add("hidden");$("gamePicker").classList.remove("hidden");setConnection(false,"Belum terhubung");
 }
+$("openGapleCard").addEventListener("click",()=>{if(!canPlay())return;$("gamePicker").classList.add("hidden");$("lobbyPanel").classList.remove("hidden")});
+$("backToGames").addEventListener("click",()=>{$("lobbyPanel").classList.add("hidden");$("gamePicker").classList.remove("hidden")});
 $("createRoom").addEventListener("click",()=>{if(!canPlay())return;const room=code();enterRoom(room,true)});
 $("joinRoom").addEventListener("click",()=>{if(!canPlay())return;const room=$("roomCodeInput").value.trim().toUpperCase();if(room.length<4){toast("Masukkan kode room yang benar.");return}enterRoom(room,false)});
 $("copyCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(state.room);toast("Kode room disalin!")}catch(e){toast("Kode room: "+state.room)}});
@@ -210,7 +212,7 @@ function canPlay(){
 async function refreshAccount(user){
   if(!user){
     state.user=null;state.profile=null;state.balance=0;state.role=null;
-    $("authPanel").classList.remove("hidden");$("accountPanel").classList.add("hidden");$("lobbyPanel").classList.add("hidden");
+    $("authPanel").classList.remove("hidden");$("accountPanel").classList.add("hidden");$("gamePicker").classList.add("hidden");$("lobbyPanel").classList.add("hidden");$("logoutButton").classList.add("hidden");document.body.classList.remove("logged-in");
     return;
   }
   state.user=user;
@@ -228,7 +230,7 @@ async function refreshAccount(user){
     state.balance=Number(wallet?.balance||0);$("walletBalance").textContent=state.balance.toLocaleString("id-ID")+" chip";
   }
   $("authPanel").classList.add("hidden");$("accountPanel").classList.remove("hidden");
-  $("lobbyPanel").classList.toggle("hidden",profile.role!=="player");
+  $("gamePicker").classList.toggle("hidden",profile.role!=="player");$("lobbyPanel").classList.add("hidden");$("logoutButton").classList.remove("hidden");document.body.classList.add("logged-in");
   await refreshChipHistory();
   setConnection(true,"Login: "+profile.username);
 }
@@ -361,17 +363,7 @@ $("logoutButton").addEventListener("click",async()=>{
  if(transferBox&&transfer)transfer.appendChild(transferBox);
  if(friendsBox&&friendsSlot)friendsSlot.appendChild(friendsBox);
  if(historyBox&&historySlot)historySlot.appendChild(historyBox);
- const options=$("menuOptions");
- // Ensure Mahjong menu exists even if an older cached index.html is served.
- if(options&&!options.querySelector('[data-menu-page="mahjong"]')){
-  const b=document.createElement("button");b.type="button";b.dataset.menuPage="mahjong";b.textContent="Mahjong";options.prepend(b);
- }
- if(menu&&!$("menuPage-mahjong")){
-  const page=document.createElement("section");page.className="menu-page hidden";page.id="menuPage-mahjong";
-  page.innerHTML='<button type="button" class="menu-back">‹ Kembali</button><h3>Mahjong</h3><p class="hint">Permainan Mahjong dengan saldo chip akun yang sama.</p><button class="btn btn-primary" id="openMahjong" type="button">Buka Mahjong</button>';
-  menu.appendChild(page);
- }
- function showMenuOptions(){options.classList.remove("hidden");menu.querySelectorAll(".menu-page").forEach(p=>p.classList.add("hidden"))}
+ const options=$("menuOptions"); function showMenuOptions(){options.classList.remove("hidden");menu.querySelectorAll(".menu-page").forEach(p=>p.classList.add("hidden"))}
  options?.addEventListener("click",e=>{const b=e.target.closest("[data-menu-page]");if(!b)return;options.classList.add("hidden");$("menuPage-"+b.dataset.menuPage)?.classList.remove("hidden")});
  menu?.querySelectorAll(".menu-back").forEach(b=>b.addEventListener("click",showMenuOptions));
  toggle?.addEventListener("click",()=>{const opening=menu.classList.contains("hidden");menu.classList.toggle("hidden");if(opening)showMenuOptions()});
