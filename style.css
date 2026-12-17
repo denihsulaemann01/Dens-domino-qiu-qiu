@@ -69,3 +69,65 @@
 .menu-page .friends-box{margin:0}
 
 .auth-link{border:0;background:transparent;color:var(--green);font:600 11px 'DM Sans';padding:8px;cursor:pointer;text-decoration:underline}.auth-form h3{margin:0;color:var(--green);font-size:17px}.auth-form .hint{margin:0 0 8px}
+
+
+/* ===== REDESAIN VISUAL DOMINO GAPLE: premium emerald ===== */
+:root{--bg:#03130d;--panel:#0b281b;--panel2:#103923;--green:#b7ff62;--gold:#f5c85f;--muted:#a4bcae;--line:rgba(174,255,129,.18)}
+body{background:radial-gradient(ellipse at 50% 4%,#164b2c 0%,#082718 36%,#03130d 76%);overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;border:1px solid #73d83b22;border-radius:50%;width:70vw;height:70vw;max-width:900px;max-height:900px;transform:rotate(-24deg);box-shadow:0 0 0 22px #4bc52b08,0 0 0 48px #4bc52b06}
+body:before{top:8%;left:-42%}body:after{right:-45%;bottom:-34%}
+.app-shell{max-width:1060px;padding-top:26px}
+.topbar{position:relative;z-index:3;padding:10px 12px;border:1px solid #9df05a20;border-radius:20px;background:linear-gradient(100deg,#0c2b1cdd,#061b12dd);box-shadow:0 12px 35px #0005}
+.brand-mark{width:58px;height:58px;border:2px solid var(--gold);border-radius:19px;color:#eaffbd;font-size:25px;background:radial-gradient(circle,#285c2c,#092417);box-shadow:0 0 0 4px #f5c85f12,0 0 25px #a8ff5730}
+.brand-copy{font-size:16px}.brand-copy small{font-size:9px;letter-spacing:2.3px}
+.connection{font-size:12px}.menu-toggle{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#17482a,#092315);border-color:#6dc53e55;box-shadow:inset 0 1px #ffffff15,0 5px 18px #0004}
+.hero{position:relative;max-width:760px;margin:clamp(42px,8vh,82px) auto 48px;padding:0 10px}
+.hero:before{content:"";position:absolute;z-index:-1;left:50%;top:28px;transform:translateX(-50%);width:min(95%,720px);height:245px;border-radius:48%;background:radial-gradient(ellipse,#1c7136a6 0%,#0b3c20a0 48%,transparent 72%);filter:blur(13px)}
+.hero-kicker{display:inline-flex;align-items:center;gap:12px;padding:9px 22px;border:1px solid #8be84977;border-radius:30px;background:#062615cc;color:#caff7c;font-size:11px;letter-spacing:3px;box-shadow:0 0 22px #78e33b28}
+.hero-kicker:before,.hero-kicker:after{content:"◆";font-size:12px;color:var(--gold)}
+.hero h1{font-size:clamp(42px,8vw,76px);margin:22px 0 12px;letter-spacing:-3px;text-shadow:0 5px 24px #0009}
+.hero h1 em{color:#c1ff66;text-shadow:0 0 28px #8ff04455}
+.hero>p{font-size:15px;color:#c1d4c7;margin-bottom:30px}
+.auth-card,.account-card{max-width:640px;position:relative;overflow:hidden;padding:28px;background:linear-gradient(135deg,#0e3826f2,#082719f5 65%,#123c24f2);border:1px solid #80e64b66;border-radius:26px;box-shadow:0 22px 65px #0008,inset 0 1px #ffffff17,0 0 28px #5ce83a14}
+.auth-card:before,.account-card:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 28%,#b7ff6209 48%,transparent 68%);border-radius:inherit}
+.auth-tabs{position:relative;gap:10px;margin-bottom:22px}
+.auth-tab{border-radius:12px;padding:13px;background:#041b11;border-color:#83d94b33;font-size:13px}
+.auth-tab.active{background:linear-gradient(120deg,#d0ff86,#8de83c);box-shadow:0 5px 18px #9cff4b35;color:#102411}
+.auth-form{position:relative;gap:11px}
+.auth-form h3{font-size:22px;color:#c6ff80;margin-bottom:2px}
+.auth-form>.hint{font-size:13px;line-height:1.6;color:#a7c0ae}
+.auth-form label{font-size:11px;letter-spacing:1.6px;color:#b8d1bf;margin-top:8px}
+.auth-form input{min-height:54px;border-radius:14px;background:#041b12;border:1px solid #7dd34b48;padding:15px 17px;font-size:15px;box-shadow:inset 0 3px 12px #0004}
+.auth-form input:focus{border-color:#b7ff62;box-shadow:0 0 0 3px #a4f64a18,0 0 20px #8cf33a20}
+.auth-submit{min-height:56px;margin-top:13px;border-radius:15px;background:linear-gradient(120deg,#d2ff87,#a5f34c 55%,#76dc2b);color:#102411;font-size:15px;box-shadow:0 7px 24px #83ed3b35,inset 0 1px #ffffffa8}
+.auth-submit:hover{filter:brightness(1.06)}
+.auth-link{font-size:12px}
+.setup-card:not(.auth-card):not(.account-card){background:linear-gradient(145deg,#103923,#082719);border-color:#77d94b55;box-shadow:0 18px 50px #0006}
+.btn-primary{background:linear-gradient(120deg,#d2ff87,#9bea48);color:#112513;box-shadow:0 4px 16px #86e94425}
+.btn-secondary{background:linear-gradient(145deg,#1b4a2d,#102d1d);border-color:#6dbd4a55}
+.feature-row{gap:18px;margin-top:30px;font-size:11px;color:#bdd0c1}
+.feature-row span{padding:8px 12px;border:1px solid #8ad94a22;border-radius:30px;background:#08241688}
+.quick-menu{background:linear-gradient(145deg,#103923,#071d13);border:1px solid #7bd64d66;box-shadow:0 20px 55px #000b}
+.menu-options button{background:linear-gradient(110deg,#17452b,#0b2819);border-color:#8bdd4b35;border-radius:12px}
+.table-felt{border-color:#9a703d;background:radial-gradient(ellipse at center,#277747 0%,#155333 58%,#082d1b 100%);box-shadow:inset 0 0 0 2px #e8c77a55,inset 0 0 55px #04170c,0 16px 45px #0008}
+.hand-panel,.chat-panel{background:linear-gradient(145deg,#103421,#091f15);border-color:#76c94b40;box-shadow:0 12px 32px #0004}
+footer{color:#829b89;font-size:10px}
+.toast{z-index:50;border:1px solid #b9f67a;box-shadow:0 10px 35px #0008}
+@media(max-width:560px){
+ .app-shell{padding:14px 13px 10px}
+ .topbar{gap:9px;padding:9px;border-radius:17px}
+ .brand-mark{width:49px;height:49px;border-radius:16px}
+ .brand-copy{font-size:13px;letter-spacing:1px}.brand-copy small{font-size:7px;letter-spacing:1.5px}
+ .connection{font-size:9px;gap:5px}
+ .menu-toggle{width:39px;height:39px}
+ .hero{margin:47px auto 36px;padding:0 2px}
+ .hero-kicker{font-size:9px;letter-spacing:2px;padding:8px 15px}
+ .hero h1{font-size:clamp(39px,10vw,54px);letter-spacing:-2px;margin:19px 0 11px}
+ .hero>p{font-size:13px;margin-bottom:24px}
+ .auth-card,.account-card{padding:21px 18px;border-radius:22px}
+ .auth-form h3{font-size:20px}
+ .auth-form input{min-height:52px;font-size:14px}
+ .auth-submit{min-height:54px;font-size:14px}
+ .feature-row{gap:7px 9px;margin-top:23px}
+ .feature-row span{font-size:9px;padding:7px 9px}
+}
