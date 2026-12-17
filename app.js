@@ -7,6 +7,7 @@ const $ = (id) => document.getElementById(id);
 const state = { client:null, channel:null, room:null, playerId:null, name:null, hostId:null,
   players:[], hand:[], phase:"waiting", revealedHands:null, chat:[], isHost:false, connected:false,
   user:null, profile:null, balance:0, role:null, recoveryMode:false };
+window.dominoApp = { getState: () => state, refreshAccount: () => refreshAccount(state.user), toast };
 const MAX_PLAYERS = 4;
 const PIP_POS = {0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 
