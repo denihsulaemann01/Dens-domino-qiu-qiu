@@ -57,3 +57,13 @@
 .friend-actions button{border:1px solid #527456;background:#294535;color:#eaf4e7;border-radius:6px;padding:6px 8px;font-size:9px;font-weight:700}
 .friend-actions .remove-friend{border-color:#77554a;color:#f1c2a7}
 @media(max-width:560px){.quick-menu{top:66px}.friend-row{align-items:flex-start}.friend-actions button{padding:6px}}
+
+/* Navigasi menu titik tiga: pilihan utama dan halaman terpisah */
+.menu-options{display:grid;gap:8px}
+.menu-options button{width:100%;text-align:left;padding:14px 13px;border:1px solid var(--line);border-radius:9px;background:#1b3829;color:var(--white);font:700 13px 'DM Sans';cursor:pointer}
+.menu-options button:after{content:"›";float:right;color:var(--green);font-size:18px;line-height:12px}
+.menu-page h3{margin:12px 0;color:var(--green);font-size:14px}
+.menu-back{border:0;background:transparent;color:var(--muted);padding:5px 0;font:600 11px 'DM Sans';cursor:pointer}
+.menu-page .history-box{margin:0}
+.menu-page .transfer-box{margin:0}
+.menu-page .friends-box{margin:0}
