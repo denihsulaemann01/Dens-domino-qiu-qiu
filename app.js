@@ -362,6 +362,15 @@ $("logoutButton").addEventListener("click",async()=>{
  if(friendsBox&&friendsSlot)friendsSlot.appendChild(friendsBox);
  if(historyBox&&historySlot)historySlot.appendChild(historyBox);
  const options=$("menuOptions");
+ // Ensure Mahjong menu exists even if an older cached index.html is served.
+ if(options&&!options.querySelector('[data-menu-page="mahjong"]')){
+  const b=document.createElement("button");b.type="button";b.dataset.menuPage="mahjong";b.textContent="Mahjong";options.prepend(b);
+ }
+ if(menu&&!$("menuPage-mahjong")){
+  const page=document.createElement("section");page.className="menu-page hidden";page.id="menuPage-mahjong";
+  page.innerHTML='<button type="button" class="menu-back">‹ Kembali</button><h3>Mahjong</h3><p class="hint">Permainan Mahjong dengan saldo chip akun yang sama.</p><button class="btn btn-primary" id="openMahjong" type="button">Buka Mahjong</button>';
+  menu.appendChild(page);
+ }
  function showMenuOptions(){options.classList.remove("hidden");menu.querySelectorAll(".menu-page").forEach(p=>p.classList.add("hidden"))}
  options?.addEventListener("click",e=>{const b=e.target.closest("[data-menu-page]");if(!b)return;options.classList.add("hidden");$("menuPage-"+b.dataset.menuPage)?.classList.remove("hidden")});
  menu?.querySelectorAll(".menu-back").forEach(b=>b.addEventListener("click",showMenuOptions));
