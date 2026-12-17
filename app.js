@@ -300,10 +300,17 @@ $("logoutButton").addEventListener("click",async()=>{
 
 /* MENU CEPAT, TEMAN, DAN UNDANGAN ROOM */
 (()=>{
- const menu=$("quickMenu"),toggle=$("menuToggle"),transfer=$("transferMenuSlot");
- const transferBox=document.querySelector(".transfer-box");
+ const menu=$("quickMenu"),toggle=$("menuToggle");
+ const transfer=$("transferMenuSlot"),friendsSlot=$("friendsMenuSlot"),historySlot=$("historyMenuSlot");
+ const transferBox=document.querySelector(".transfer-box"),friendsBox=document.querySelector(".friends-box"),historyBox=document.querySelector(".history-box");
  if(transferBox&&transfer)transfer.appendChild(transferBox);
- toggle?.addEventListener("click",()=>menu.classList.toggle("hidden"));
+ if(friendsBox&&friendsSlot)friendsSlot.appendChild(friendsBox);
+ if(historyBox&&historySlot)historySlot.appendChild(historyBox);
+ const options=$("menuOptions");
+ function showMenuOptions(){options.classList.remove("hidden");menu.querySelectorAll(".menu-page").forEach(p=>p.classList.add("hidden"))}
+ options?.addEventListener("click",e=>{const b=e.target.closest("[data-menu-page]");if(!b)return;options.classList.add("hidden");$("menuPage-"+b.dataset.menuPage)?.classList.remove("hidden")});
+ menu?.querySelectorAll(".menu-back").forEach(b=>b.addEventListener("click",showMenuOptions));
+ toggle?.addEventListener("click",()=>{const opening=menu.classList.contains("hidden");menu.classList.toggle("hidden");if(opening)showMenuOptions()});
  document.addEventListener("click",e=>{if(menu&&!menu.contains(e.target)&&e.target!==toggle)menu.classList.add("hidden")});
  const reqEl=$("friendRequests"),friendsEl=$("friendsList"),inviteEl=$("roomInviteList"),pendingEl=$("pendingInvites");
  let invitePollBusy=false;
