@@ -39,10 +39,26 @@ async function loadState(){
  const {data,error}=await s.client.from('mahjong_player_state').select('free_spins').eq('user_id',s.user.id).maybeSingle();
  if(!error){freeSpins=Number(data?.free_spins||0);updateControls()}
 }
-function displayGrid(grid,fast){
- paint(grid);
- const el=$('mahjongGrid');
- if(!fast){el.classList.add('spinning');setTimeout(()=>el.classList.remove('spinning'),420)}
+function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+async function animateReels(finalGrid){
+ if(!Array.isArray(finalGrid)||!finalGrid.length){paint(finalGrid);return}
+ const rows=finalGrid.length,cols=finalGrid[0].length,el=$('mahjongGrid');paint(finalGrid);
+ const cells=Array.from(el.children),pool=Object.keys(symbols);
+ for(let col=0;col<cols;col++){
+  for(let tick=0;tick<(turbo?5:12);tick++){
+   for(let row=0;row<rows;row++){
+    const cell=cells[row*cols+col];if(!cell)continue;
+    const sym=pool[Math.floor(Math.random()*pool.length)];cell.textContent=symbols[sym];cell.title=sym;
+    cell.className='mahjong-cell reel-spinning'+(sym==='WILD'?' wild':sym==='SCATTER'?' scatter':'');
+   }
+   await delay(turbo?28:48);
+  }
+  for(let row=0;row<rows;row++){
+   const cell=cells[row*cols+col],sym=finalGrid[row][col];if(!cell)continue;
+   cell.textContent=symbols[sym]||'？';cell.title=sym;cell.className='mahjong-cell'+(sym==='WILD'?' wild':sym==='SCATTER'?' scatter':'');
+  }
+  await delay(turbo?18:100);
+ }
 }
 async function spin(){
  const s=app();
@@ -55,10 +71,9 @@ async function spin(){
   const {data,error}=await s.client.rpc('mahjong_spin',{p_bet:bet});
   if(error)throw error;
   if(!data?.success)throw new Error('Hasil spin tidak valid.');
-  if(data.initial_grid)displayGrid(data.initial_grid,true);
-  $('mahjongStatus').textContent='Menghitung kemenangan...';
-  await new Promise(resolve=>setTimeout(resolve,turbo?100:650));
-  displayGrid(data.grid,!!turbo);
+  if(data.initial_grid)paint(data.initial_grid);
+  $('mahjongStatus').textContent='Gulungan berputar dari kiri ke kanan...';
+  await animateReels(data.grid);
   freeSpins=Number(data.free_spins||0);
   showBalance(data.balance);
   s.balance=Number(data.balance||0);
@@ -78,17 +93,10 @@ async function spin(){
   busy=false;updateControls();
  }
 }
-$('openMahjong')?.addEventListener('click',()=>{ $('quickMenu').classList.add('hidden');openGame()});
+$('openMahjongCard')?.addEventListener('click',openGame);
 $('backMahjong')?.addEventListener('click',()=>{$('mahjongView').classList.add('hidden');$('homeView').classList.remove('hidden')});
 $('betMinus')?.addEventListener('click',()=>{if(!busy&&freeSpins===0)bet=Math.max(10,bet-10);updateControls()});
 $('betPlus')?.addEventListener('click',()=>{if(!busy&&freeSpins===0)bet=Math.min(2000,bet+10);updateControls()});
 $('mahjongSpin')?.addEventListener('click',spin);
 $('mahjongTurbo')?.addEventListener('click',()=>{turbo=!turbo;updateControls()});
-document.querySelector('[data-menu-page="mahjong"]')?.addEventListener('click',()=>{
- $('menuOptions').classList.add('hidden');$('menuPage-mahjong').classList.remove('hidden');
-});
-const menu=$('quickMenu');
-menu?.querySelectorAll('.menu-back').forEach(b=>b.addEventListener('click',()=>{
- $('menuPage-mahjong')?.classList.add('hidden');$('menuOptions')?.classList.remove('hidden');
-}));
 })();
