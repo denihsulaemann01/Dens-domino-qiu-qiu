@@ -67,3 +67,5 @@
 .menu-page .history-box{margin:0}
 .menu-page .transfer-box{margin:0}
 .menu-page .friends-box{margin:0}
+
+.auth-link{border:0;background:transparent;color:var(--green);font:600 11px 'DM Sans';padding:8px;cursor:pointer;text-decoration:underline}.auth-form h3{margin:0;color:var(--green);font-size:17px}.auth-form .hint{margin:0 0 8px}
