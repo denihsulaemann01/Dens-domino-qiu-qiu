@@ -6,7 +6,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_Y2UeZ_BDZgPBVa5Mg4PpfA_j6T1-BHe";
 const $ = (id) => document.getElementById(id);
 const state = { client:null, channel:null, room:null, playerId:null, name:null, hostId:null,
   players:[], hand:[], phase:"waiting", revealedHands:null, chat:[], isHost:false, connected:false,
-  user:null, profile:null, balance:0, role:null };
+  user:null, profile:null, balance:0, role:null, recoveryMode:false };
 const MAX_PLAYERS = 4;
 const PIP_POS = {0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 
@@ -269,15 +269,26 @@ $("transferForm").addEventListener("submit",async e=>{
 });
 async function initAuth(){
   if(!ensureClient())return;
+  // Deteksi mode pemulihan dari URL sebelum memproses sesi login.
+  state.recoveryMode = window.location.hash.includes("type=recovery");
   state.client.auth.onAuthStateChange((event,session)=>{
     setTimeout(()=>{
-      if(event==="PASSWORD_RECOVERY"){showRecoveryView("reset");toast("Tautan pemulihan berhasil dibuka. Buat password baru.");}
-      else refreshAccount(session?.user||null);
+      if(event==="PASSWORD_RECOVERY"){
+        state.recoveryMode=true;
+        showRecoveryView("reset");
+        toast("Tautan pemulihan berhasil dibuka. Buat password baru.");
+      }else if(!state.recoveryMode){
+        refreshAccount(session?.user||null);
+      }
     },0);
   });
   const {data,error}=await state.client.auth.getSession();
   if(error){toast("Gagal memeriksa sesi: "+error.message);return;}
-  if(!window.location.hash.includes("type=recovery")) await refreshAccount(data.session?.user||null);
+  if(state.recoveryMode){
+    showRecoveryView("reset");
+  }else{
+    await refreshAccount(data.session?.user||null);
+  }
 }
 $("showLogin").addEventListener("click",()=>showAuthTab("login"));
 $("showForgotPassword").addEventListener("click",()=>showRecoveryView("forgot"));
@@ -307,6 +318,7 @@ $("resetPasswordForm").addEventListener("submit",async e=>{
     const {error}=await state.client.auth.updateUser({password});
     if(error){toast("Gagal menyimpan password: "+error.message);return;}
     $("resetPasswordForm").reset();
+    state.recoveryMode=false;
     await state.client.auth.signOut();
     showRecoveryView("login");toast("Password berhasil diubah. Silakan login.");
   }catch(err){toast("Gagal menyimpan password. Coba lagi.");}
