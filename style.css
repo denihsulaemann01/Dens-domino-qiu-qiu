@@ -189,3 +189,31 @@ footer{color:#829b89;font-size:10px}
 .mahjong-spin{min-height:48px;font-size:15px;letter-spacing:1px}
 .mahjong-controls .btn{padding:10px 6px;font-size:10px}
 @media(max-width:560px){.mahjong-view{margin:22px auto 35px}.mahjong-machine{padding:10px}.mahjong-grid{gap:4px;padding:6px}.mahjong-cell{border-radius:6px}.mahjong-controls{grid-template-columns:1fr 1.1fr 1fr;gap:5px}.mahjong-head strong{font-size:13px}.mahjong-wallet{font-size:9px}}
+
+
+/* Lobi pilihan game */
+body.logged-in .hero-art,body.logged-in .hero-kicker,body.logged-in .hero h1,body.logged-in .hero>p,body.logged-in .feature-row{display:none}
+body.logged-in .hero{max-width:680px;margin:26px auto 36px}
+body.logged-in .account-card{margin:0 auto 18px;padding:18px 20px;max-width:680px}
+body.logged-in .account-line,body.logged-in .wallet-line{margin:5px 0 12px}
+.game-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:680px;margin:0 auto}
+.game-card{min-width:0;overflow:hidden;text-align:left;padding:0 0 16px;border:1px solid #8bdd4b55;border-radius:19px;background:linear-gradient(145deg,#123d27,#071d13);color:#f5f8ec;box-shadow:0 14px 32px #0007;cursor:pointer;transition:transform .18s,border-color .18s}
+.game-card:active{transform:scale(.98)}
+.game-card-art{height:150px;display:grid;place-items:center;position:relative;overflow:hidden}
+.gaple-card .game-card-art{background:radial-gradient(ellipse at 50% 65%,#b8ef6c55,transparent 60%),linear-gradient(135deg,#235b36,#092516)}
+.mahjong-card .game-card-art{background:radial-gradient(ellipse at 50% 55%,#e3b95755,transparent 62%),linear-gradient(135deg,#543d20,#201b12)}
+.domino-picture{width:76px;height:112px;border:3px solid #e9dba9;border-radius:12px;background:linear-gradient(145deg,#fffef0,#d7d8c1);color:#1b4228;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;box-shadow:0 12px 28px #0009,0 0 0 7px #ffffff15;transform:rotate(-8deg)}
+.domino-picture i{font-style:normal;font-size:19px;line-height:1.2}.domino-picture b{width:78%;height:1px;background:#a5a88f}
+.mahjong-picture{display:grid;grid-template-columns:repeat(3,48px);gap:7px;transform:rotate(-7deg)}
+.mahjong-picture i{height:56px;display:grid;place-items:center;border-radius:8px;border:2px solid #f1d58b;background:linear-gradient(145deg,#fff8df,#d8c69b);font-size:28px;font-style:normal;box-shadow:0 7px 12px #0008}
+.game-spark{position:absolute;right:17%;top:15%;font-size:25px;color:#ffe69b;text-shadow:0 0 16px #ffdb7c}
+.game-card-title,.game-card-subtitle{display:block;margin:0 14px}
+.game-card-title{font-size:13px;font-weight:900;letter-spacing:1px;color:#d6ff9c}
+.mahjong-card .game-card-title{color:#f4d487}
+.game-card-subtitle{font-size:10px;color:#b5c9b9;margin-top:5px}
+#lobbyPanel{max-width:680px;margin:0 auto}
+#lobbyPanel>#backToGames{display:block;margin-bottom:18px}
+.menu-logout{width:100%;text-align:left;padding:13px;border:1px solid #8bdd4b35;border-radius:10px;background:#182e21;color:#f3d3b9;font:700 12px 'DM Sans';cursor:pointer}
+.mahjong-cell.reel-spinning{animation:reelRoll .09s linear infinite;filter:brightness(1.18)}
+@keyframes reelRoll{0%{transform:translateY(-5px);opacity:.65}100%{transform:translateY(5px);opacity:1}}
+@media(max-width:560px){.game-picker{gap:9px}.game-card-art{height:124px}.domino-picture{width:63px;height:96px}.mahjong-picture{grid-template-columns:repeat(3,39px);gap:5px}.mahjong-picture i{height:47px;font-size:23px}.game-card-title{font-size:11px;margin:0 10px}.game-card-subtitle{font-size:9px;margin:5px 10px 0}.account-card{padding:16px 15px}}
