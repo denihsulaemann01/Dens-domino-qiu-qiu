@@ -6,7 +6,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_Y2UeZ_BDZgPBVa5Mg4PpfA_j6T1-BHe";
 const $ = (id) => document.getElementById(id);
 const state = { client:null, channel:null, room:null, playerId:null, name:null, hostId:null,
   players:[], hand:[], phase:"waiting", revealedHands:null, chat:[], isHost:false, connected:false,
-  user:null, profile:null, balance:0, role:null, recoveryMode:false };
+  user:null, profile:null, balance:0, role:null, xp:0, recoveryMode:false };
 window.dominoApp = { getState: () => state, refreshAccount: () => refreshAccount(state.user), toast };
 const MAX_PLAYERS = 4;
 const PIP_POS = {0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -203,6 +203,16 @@ function showRecoveryView(view){
   $("showLogin").classList.toggle("active",view==="login");$("showSignup").classList.remove("active");
   $("showLogin").classList.toggle("hidden",view!=="login");$("showSignup").classList.toggle("hidden",view!=="login");
 }
+function updateLevelDisplay(){
+  const xp=Number(state.xp||0),level=Math.floor(xp/100),progress=xp%100;
+  const levelEl=$("playerLevel"),xpEl=$("playerXp"),bar=$("playerXpBar"),next=$("playerXpNext");
+  if(levelEl)levelEl.textContent="LEVEL "+level;
+  if(xpEl)xpEl.textContent=xp.toLocaleString("id-ID")+" XP";
+  if(bar)bar.style.width=progress+"%";
+  if(next)next.textContent=level>=7?"Mahjong terbuka!":"Butuh "+(100-progress)+" XP lagi untuk Level "+(level+1);
+  const card=$("openMahjongCard");
+  if(card){const locked=level<7;card.classList.toggle("is-locked",locked);const sub=card.querySelector(".game-card-subtitle");if(sub)sub.textContent=locked?"Terkunci • Buka di Level 7":"Putar gulungan dan raih hadiah";card.setAttribute("aria-label",locked?"Mahjong terkunci sampai Level 7":"Mahjong Ways");}
+}
 function canPlay(){
   if(!state.user){toast("Silakan login terlebih dahulu.");return false;}
   if(state.role==="admin"){toast("Akun admin tidak digunakan untuk bermain.");return false;}
@@ -211,15 +221,16 @@ function canPlay(){
 }
 async function refreshAccount(user){
   if(!user){
-    state.user=null;state.profile=null;state.balance=0;state.role=null;
+    state.user=null;state.profile=null;state.balance=0;state.role=null;state.xp=0;
     $("authPanel").classList.remove("hidden");$("accountPanel").classList.add("hidden");$("gamePicker").classList.add("hidden");$("lobbyPanel").classList.add("hidden");$("logoutButton").classList.add("hidden");document.body.classList.remove("logged-in");
     return;
   }
   state.user=user;
-  const {data:profile,error:profileError}=await state.client.from("profiles").select("username,role,player_id").eq("id",user.id).single();
+  const {data:profile,error:profileError}=await state.client.from("profiles").select("username,role,player_id,xp").eq("id",user.id).single();
   if(profileError){toast("Profil belum dapat dibaca: "+profileError.message);return;}
-  state.profile=profile;state.role=profile.role;
+  state.profile=profile;state.role=profile.role;state.xp=Number(profile.xp||0);
   $("accountUsername").textContent=profile.username;
+  updateLevelDisplay();
   $("accountPlayerId").textContent=profile.role==="player" && profile.player_id!=null ? String(profile.player_id) : "ADMIN";
   $("playerName").value=profile.username;
   if(profile.role==="admin"){
