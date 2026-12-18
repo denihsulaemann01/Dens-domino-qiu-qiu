@@ -366,6 +366,8 @@ $("logoutButton").addEventListener("click",async()=>{
   toast("Kamu sudah logout.");setConnection(false,"Belum login");
 });
 
+$("railMenuButton")?.addEventListener("click",()=> $("menuToggle")?.click());
+
 /* MENU CEPAT, TEMAN, DAN UNDANGAN ROOM */
 (()=>{
  const menu=$("quickMenu"),toggle=$("menuToggle");
