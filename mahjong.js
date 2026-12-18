@@ -146,10 +146,12 @@ async function spin(){
    const previousFreeSpins=freeSpins;
    freeSpins=Number(data.free_spins||0);
    const payout=Number(data.payout)||0,multiplier=Number(data.multiplier)||0;
-   batch.spins++;batch.total+=payout;
-   if(payout>0)batch.wins++;else batch.losses++;
-   batch.bestMultiplier=Math.max(batch.bestMultiplier,multiplier);
-   if(data.used_free_spin)batch.usedFree=true;
+   if(data.used_free_spin){
+    batch.spins++;batch.total+=payout;
+    if(payout>0)batch.wins++;else batch.losses++;
+    batch.bestMultiplier=Math.max(batch.bestMultiplier,multiplier);
+    batch.usedFree=true;
+   }
    showBalance(data.balance);s.balance=Number(data.balance||0);
    const parts=[];
    if(data.cascade_count>0)parts.push(data.cascade_count+'x Tumble');
