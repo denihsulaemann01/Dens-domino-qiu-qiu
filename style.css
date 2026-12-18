@@ -217,3 +217,22 @@ body.logged-in .account-line,body.logged-in .wallet-line{margin:5px 0 12px}
 .mahjong-cell.reel-spinning{animation:reelRoll .09s linear infinite;filter:brightness(1.18)}
 @keyframes reelRoll{0%{transform:translateY(-5px);opacity:.65}100%{transform:translateY(5px);opacity:1}}
 @media(max-width:560px){.game-picker{gap:9px}.game-card-art{height:124px}.domino-picture{width:63px;height:96px}.mahjong-picture{grid-template-columns:repeat(3,39px);gap:5px}.mahjong-picture i{height:47px;font-size:23px}.game-card-title{font-size:11px;margin:0 10px}.game-card-subtitle{font-size:9px;margin:5px 10px 0}.account-card{padding:16px 15px}}
+
+/* Mahjong Megaways inspired red lacquer and gold cabinet */
+.mahjong-view{max-width:570px;margin:18px auto 32px}.mahjong-head{margin-bottom:10px}.mahjong-head small{color:#f1cb79}.mahjong-head strong{color:#ffe4a0;text-shadow:0 2px 5px #4b170b}.mahjong-wallet{color:#ffe0a0}
+.mahjong-machine{padding:12px;border:2px solid #d9a84f;border-radius:9px;background:linear-gradient(180deg,#8f321c,#5a1b12 35%,#32130f);box-shadow:0 18px 45px #000b,inset 0 0 0 2px #6d2b17,inset 0 0 35px #170805}
+.mahjong-stats{margin:-12px -12px 0;padding:7px 12px;background:linear-gradient(#c77a3e,#713019);color:#ffe6a4;border-bottom:2px solid #4b1a0e;font-size:9px;letter-spacing:1px}
+.mahjong-ways{text-align:center;padding:7px;color:#f7d58c;font:800 13px Georgia,serif;letter-spacing:2px;text-shadow:0 2px 3px #3d1609}
+.mahjong-multipliers{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px 9px 8px;background:linear-gradient(#d79a58,#7a3c20);border-top:1px solid #f3c777;border-bottom:3px solid #4c1c10}
+.mahjong-multipliers span{text-align:center;font:italic 900 24px Georgia,serif;color:#7c3e20;text-shadow:0 1px #ffdb92}.mahjong-multipliers span.active{color:#fff0a2;text-shadow:0 0 12px #fff1a8,0 2px #9b451b;transform:scale(1.12)}
+.mahjong-grid{gap:3px;padding:7px;border:2px solid #d5a14e;border-radius:0;background:linear-gradient(145deg,#28763b,#124b2c);box-shadow:inset 0 0 0 2px #f1d18a55,inset 0 0 20px #061d10}
+.mahjong-cell{aspect-ratio:1/.92;border-radius:6px;background:linear-gradient(145deg,#fffef1,#e7dfc8 72%,#c9bd9b);border:1px solid #fff7d9;box-shadow:0 3px 3px #32170e,inset 0 1px #fff;font-size:clamp(19px,5.8vw,31px);color:#a92d24}
+.mahjong-cell.wild{background:linear-gradient(145deg,#fff2a6,#d9a53d);color:#743e16}.mahjong-cell.scatter{background:linear-gradient(145deg,#e9dcff,#b49adf);color:#53358b}
+.mahjong-winbar{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;padding:8px;border:2px solid #e4b75b;border-radius:8px;background:linear-gradient(#761b13,#3c0d0b);box-shadow:inset 0 0 0 1px #f7d68b55}
+.mahjong-winbar span{font-size:11px;font-weight:900;letter-spacing:3px;color:#ffe6a1}.mahjong-winbar strong{font:italic 29px Georgia,serif;color:#ffe17d;text-shadow:0 2px 5px #f7a52b55}
+.mahjong-result{min-height:30px;color:#ffe3a0;font-size:10px;letter-spacing:1px}
+.mahjong-bottom-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:4px 0 12px;padding:7px 4px;border-block:1px solid #d59c5b55;background:linear-gradient(90deg,#60301c,#8c4b2b,#60301c)}
+.mahjong-bottom-stats div{display:grid;gap:3px;text-align:center;min-width:0}.mahjong-bottom-stats small{font-size:8px;letter-spacing:1px;color:#e7bd84}.mahjong-bottom-stats strong{font-size:12px;color:#fff0c7;overflow:hidden;text-overflow:ellipsis}
+.mahjong-controls{grid-template-columns:1fr 1.2fr 1fr;gap:6px}.mahjong-controls .btn{border-radius:30px}.mahjong-spin{border:2px solid #f8d77e;background:radial-gradient(circle at 35% 25%,#a4db55,#277c34 65%,#12421f);color:#fff8c8;box-shadow:0 0 0 3px #633217,0 5px 12px #0008;font-family:Georgia,serif;font-weight:900}
+.bet-control{color:#ffe0a1}.bet-control button{border-color:#d9a34e;background:linear-gradient(145deg,#8d4b29,#4c2116);color:#ffe7a8}.bet-control strong{color:#fff0c8}.mahjong-controls .btn-secondary{background:linear-gradient(145deg,#8d4b29,#4c2116);border:1px solid #d9a34e;color:#ffe7a8}.mahjong-machine>.hint{color:#d4ae83;text-align:center;font-size:9px}
+@media(max-width:560px){.mahjong-view{margin:12px auto 25px}.mahjong-machine{padding:9px 8px 12px}.mahjong-stats{margin-left:-8px;margin-right:-8px}.mahjong-cell{border-radius:5px}.mahjong-multipliers span{font-size:22px}.mahjong-bottom-stats strong{font-size:10px}}
