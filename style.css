@@ -248,3 +248,11 @@ body.logged-in .account-line,body.logged-in .wallet-line{margin:5px 0 12px}
 .mahjong-picture i{font-family:'Noto Sans Symbols 2','Noto Color Emoji',serif;font-style:normal}
 .mahjong-cell.wild{font-family:'Noto Color Emoji',sans-serif}
 .mahjong-cell.scatter{font-family:'Noto Color Emoji',sans-serif}
+
+/* Simbol Mahjong kompatibel Android tanpa font Unicode Mahjong khusus */
+.mahjong-cell{font-family:"Noto Color Emoji","Noto Sans CJK SC","Arial Unicode MS",sans-serif;font-size:clamp(22px,5.8vw,34px);white-space:nowrap;overflow:hidden}
+.mahjong-cell[title^="CIRCLE_"]{color:#c32626;font-size:clamp(9px,2.5vw,15px);letter-spacing:-1.8px;line-height:1.2;overflow-wrap:anywhere;white-space:normal;padding:3px}
+.mahjong-cell[title^="BAMBOO_"]{font-size:clamp(17px,4.7vw,28px)}
+.mahjong-cell[title^="CHARACTER_"]{color:#a52a2a;font-size:clamp(18px,4.7vw,29px)}
+.mahjong-cell[title^="DRAGON_"]{color:#a52a2a;font-size:clamp(26px,7vw,40px)}
+.mahjong-cell[title^="WIND_"],.mahjong-cell[title^="SEASON_"],.mahjong-cell[title^="FLOWER_"]{color:#276b43;font-size:clamp(24px,6.5vw,38px)}
