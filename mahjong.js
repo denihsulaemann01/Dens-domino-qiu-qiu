@@ -12,21 +12,28 @@ function setTileVisual(cell,sym){
  cell.innerHTML='';
  const art=document.createElement('span');art.className='mahjong-symbol '+kind.toLowerCase();
  if(kind==='BAMBOO'){
-  art.innerHTML='<span class="bamboo-mark">🎋</span><b>'+digits[n]+'</b>';
+  art.classList.add('bamboo-set');
+  const count=n===1?1:n;
+  for(let i=0;i<count;i++){
+   const stalk=document.createElement('i');stalk.className='bamboo-stalk';
+   stalk.innerHTML='<i></i><i></i><i></i><b></b>';
+   art.appendChild(stalk);
+  }
  }else if(kind==='CIRCLE'){
   const count=Math.max(1,Math.min(9,n));art.classList.add('dots-'+count);
-  for(let i=0;i<count;i++){const dot=document.createElement('i');art.appendChild(dot);}
+  const layouts={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9],7:[1,3,4,5,6,7,9],8:[1,2,4,5,6,8,9,3],9:[1,2,3,4,5,6,7,8,9]};
+  (layouts[count]||[]).forEach((pos,i)=>{const dot=document.createElement('i');dot.style.gridArea=Math.floor((pos-1)/3)+1+'/'+((pos-1)%3+1);dot.classList.add(i%3===0?'red':i%3===1?'green':'blue');art.appendChild(dot);});
  }else if(kind==='CHARACTER'){
   art.innerHTML='<b>'+digits[n]+'</b><small>萬</small>';
  }else if(kind==='WIND'){
-  const chars={EAST:'東',SOUTH:'南',WEST:'西',NORTH:'北'};art.textContent=chars[parts[1]]||'風';
+  const chars={EAST:'東',SOUTH:'南',WEST:'西',NORTH:'北'};art.textContent=chars[parts[1]]||'風';art.classList.add('wind-'+parts[1].toLowerCase());
  }else if(kind==='DRAGON'){
-  const chars={RED:'中',GREEN:'發',WHITE:'白'};art.textContent=chars[parts[1]]||'龍';
+  const chars={RED:'中',GREEN:'發',WHITE:'白'};art.textContent=chars[parts[1]]||'龍';art.classList.add('dragon-'+parts[1].toLowerCase());
  }else if(kind==='FLOWER'){
-  const chars={PLUM:'🌸',ORCHID:'蘭',CHRYSANTHEMUM:'菊',BAMBOO:'竹'};art.textContent=chars[parts[1]]||'花';
+  const chars={PLUM:'梅',ORCHID:'蘭',CHRYSANTHEMUM:'菊',BAMBOO:'竹'};art.textContent=chars[parts[1]]||'花';
  }else if(kind==='SEASON'){
   const chars={SPRING:'春',SUMMER:'夏',AUTUMN:'秋',WINTER:'冬'};art.textContent=chars[parts[1]]||'季';
- }else if(sym==='WILD'){art.innerHTML='<b>金</b><small>WILD</small>';}
+ }else if(sym==='WILD'){art.innerHTML='<b>萬</b><small>WILD</small>';}
  else if(sym==='SCATTER'){art.innerHTML='<b>蓮</b><small>SCATTER</small>';}
  else art.textContent=symbols[sym]||'牌';
  cell.appendChild(art);
