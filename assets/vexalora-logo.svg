@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".48" stop-color="#f4bd42"/><stop offset="1" stop-color="#a95b08"/></linearGradient><filter id="s"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<path d="M160 16 177 42 207 30 207 62 239 69 222 96 243 119 210 129 213 160 180 151 160 179 140 151 107 160 110 129 77 119 98 96 81 69 113 62 113 30 143 42Z" fill="url(#g)" stroke="#ffe8a0" stroke-width="5" filter="url(#s)"/>
+<path d="M91 90 160 245 229 90 194 90 160 174 126 90Z" fill="url(#g)" stroke="#ffe8a0" stroke-width="4" stroke-linejoin="round"/>
+<path d="M48 242 Q160 286 272 242" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round"/>
+<text x="160" y="300" text-anchor="middle" font-family="Georgia,serif" font-size="30" font-weight="bold" letter-spacing="3" fill="url(#g)">VEXALORA</text>
+</svg>
