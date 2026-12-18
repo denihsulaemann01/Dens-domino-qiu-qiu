@@ -111,9 +111,11 @@ async function loadState(){
 }
 function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 async function animateReels(finalGrid){
- if(!Array.isArray(finalGrid)||!finalGrid.length){paint(finalGrid);return}
- const rows=finalGrid.length,cols=finalGrid[0].length,el=$('mahjongGrid');paint(finalGrid);
- const cells=Array.from(el.children),pool=Object.keys(symbols);
+ if(!Array.isArray(finalGrid)||!finalGrid.length)return;
+ const rows=finalGrid.length,cols=finalGrid[0].length,el=$('mahjongGrid');
+ let cells=Array.from(el.children);
+ if(cells.length!==rows*cols){paintIdleGrid();cells=Array.from(el.children);}
+ const pool=Object.keys(symbols);
  for(let col=0;col<cols;col++){
   for(let tick=0;tick<(turbo?5:12);tick++){
    for(let row=0;row<rows;row++){
@@ -129,6 +131,7 @@ async function animateReels(finalGrid){
   }
   await delay(turbo?18:100);
  }
+ lastGrid=finalGrid;
 }
 async function spin(){
  const s=app();
@@ -146,7 +149,6 @@ async function spin(){
    const {data,error}=await s.client.rpc('mahjong_spin',{p_bet:bet});
    if(error)throw error;
    if(!data?.success)throw new Error('Hasil spin tidak valid.');
-   if(data.initial_grid)paint(data.initial_grid);
    $('mahjongStatus').textContent='Gulungan berputar dari kiri ke kanan...';
    await animateReels(data.grid);
    const previousFreeSpins=freeSpins;
