@@ -241,3 +241,10 @@ body.logged-in .account-line,body.logged-in .wallet-line{margin:5px 0 12px}
 .mahjong-multiplier-head strong{font:italic 900 19px Georgia,serif;color:#fff4ad;text-shadow:0 0 9px #fff0a0,0 2px #793412}
 .mahjong-multipliers span.reached{color:#fff0a2;text-shadow:0 0 12px #fff1a8,0 2px #9b451b}
 .mahjong-multipliers span.active{outline:2px solid #fff0a0;outline-offset:-3px;border-radius:5px;background:#f6c85b44}
+
+
+/* Simbol ubin Mahjong klasik */
+.mahjong-cell{font-family:'Noto Sans Symbols 2','Noto Color Emoji',serif;font-size:clamp(25px,6.2vw,39px);line-height:1;color:#18251d}
+.mahjong-picture i{font-family:'Noto Sans Symbols 2','Noto Color Emoji',serif;font-style:normal}
+.mahjong-cell.wild{font-family:'Noto Color Emoji',sans-serif}
+.mahjong-cell.scatter{font-family:'Noto Color Emoji',sans-serif}
