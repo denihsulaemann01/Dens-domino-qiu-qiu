@@ -314,3 +314,21 @@ body.logged-in .account-line,body.logged-in .wallet-line{margin:5px 0 12px}
 .mahjong-symbol.flower,.mahjong-symbol.season{font-size:clamp(25px,7vw,42px);color:#bd332b}
 .mahjong-cell.reel-spinning .mahjong-symbol{filter:blur(.3px)}
 @media(max-width:560px){.mahjong-cell{padding:1px}.mahjong-cell:before{inset:2px}.mahjong-symbol.circle{padding:12%}.mahjong-symbol.bamboo{font-size:clamp(15px,4.2vw,24px)}}
+
+/* Classic Mah Jongg tile artwork inspired by the reference chart */
+.mahjong-symbol.bamboo-set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,1fr);gap:2px;padding:12%;align-items:center;justify-items:center}
+.bamboo-stalk{position:relative;display:flex;flex-direction:column;justify-content:center;width:62%;height:88%;min-height:12px;border-radius:5px;background:linear-gradient(90deg,#14542d,#4eaa54 38%,#b7d985 54%,#28783d 82%,#124b2b);box-shadow:0 0 1px #164523}
+.bamboo-stalk i{height:3px;border-top:1px solid #d4e6a0;border-bottom:1px solid #174b29;margin:1px 0}
+.bamboo-stalk b{position:absolute;top:8%;right:-5px;width:7px;height:5px;border-radius:100% 0;background:#278342;transform:rotate(-30deg)}
+.mahjong-symbol.circle{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center;padding:13%;gap:2px}
+.mahjong-symbol.circle i{width:76%;aspect-ratio:1;border-radius:50%;border:1px solid #72542a;box-shadow:inset 0 0 0 2px #fff7d9,0 1px 2px #55351c}
+.mahjong-symbol.circle i.red{background:radial-gradient(circle at 32% 25%,#fff 0 8%,#ef9a77 18%,#bd2826 58%,#6e171b 100%)}
+.mahjong-symbol.circle i.green{background:radial-gradient(circle at 32% 25%,#fff 0 8%,#b6e5a2 18%,#27844b 58%,#15512e 100%)}
+.mahjong-symbol.circle i.blue{background:radial-gradient(circle at 32% 25%,#fff 0 8%,#c4dcf0 18%,#3979b2 58%,#1b3d70 100%)}
+.mahjong-symbol.character{color:#bd2b20;font-size:clamp(19px,5vw,32px);gap:1px}
+.mahjong-symbol.character small{font-size:.48em;color:#bd2b20}
+.mahjong-symbol.dragon-red{color:#c52125}.mahjong-symbol.dragon-green{color:#178449}.mahjong-symbol.dragon-white{color:#6b7774;text-shadow:0 1px #fff,1px 0 #9da9a0,-1px 0 #9da9a0}
+.mahjong-symbol.wind{color:#197044}
+.mahjong-symbol.flower,.mahjong-symbol.season{color:#bd332b}
+.mahjong-cell.wild{background:linear-gradient(145deg,#fff4b2,#edbd45 58%,#a96317)}
+.mahjong-cell.scatter{background:linear-gradient(145deg,#fff0cf,#e4b3e9 56%,#7844a2)}
