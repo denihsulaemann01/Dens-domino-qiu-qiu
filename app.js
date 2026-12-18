@@ -369,6 +369,9 @@ $("logoutButton").addEventListener("click",async()=>{
  toggle?.addEventListener("click",()=>{const opening=menu.classList.contains("hidden");menu.classList.toggle("hidden");if(opening)showMenuOptions()});
  document.addEventListener("click",e=>{if(menu&&!menu.contains(e.target)&&e.target!==toggle)menu.classList.add("hidden")});
  const reqEl=$("friendRequests"),friendsEl=$("friendsList"),inviteEl=$("roomInviteList"),pendingEl=$("pendingInvites");
+ const chatPanel=document.querySelector(".chat-panel");
+ let tableInvitePanel=document.getElementById("tableInvitePanel");
+ if(!tableInvitePanel&&chatPanel){tableInvitePanel=document.createElement("section");tableInvitePanel.id="tableInvitePanel";tableInvitePanel.className="table-invite-panel hidden";chatPanel.parentElement.insertBefore(tableInvitePanel,chatPanel)}
  let invitePollBusy=false;
  const safe=escapeHtml;
  async function loadFriends(){
@@ -378,11 +381,16 @@ $("logoutButton").addEventListener("click",async()=>{
   ]);
   if(fr.error){friendsEl.innerHTML='<p class="hint">Jalankan SQL fitur teman di Supabase terlebih dahulu.</p>';return}
   const list=fr.data||[];
-  friendsEl.innerHTML='<div class="friend-subtitle">DAFTAR TEMAN ('+list.length+')</div>'+(list.length?list.map(f=>'<div class="friend-row"><div><b>'+safe(f.username)+'</b><small>ID: '+safe(f.player_id)+'</small></div><div class="friend-actions">'+(state.isHost&&state.dbMatchId?'<button data-invite="'+f.friend_user_id+'">Undang · '+Number(sessionStorage.getItem("gapleEntryFee")||100).toLocaleString("id-ID")+' chip</button>':'')+'<button class="remove-friend" data-remove="'+f.friend_user_id+'">Hapus</button></div></div>').join(''):'<p class="hint">Belum ada teman. Tambahkan menggunakan ID pemain.</p>');
+  friendsEl.innerHTML='<div class="friend-subtitle">DAFTAR TEMAN ('+list.length+')</div>'+(list.length?list.map(f=>'<div class="friend-row"><div><b>'+safe(f.username)+'</b><small>ID: '+safe(f.player_id)+'</small></div><div class="friend-actions"><button class="remove-friend" data-remove="'+f.friend_user_id+'">Hapus</button></div></div>').join(''):'<p class="hint">Belum ada teman. Tambahkan menggunakan ID pemain.</p>');
+  if(tableInvitePanel){
+   const canInvite=!!(state.isHost&&state.dbMatchId),fee=Number(sessionStorage.getItem("gapleEntryFee")||100);
+   tableInvitePanel.classList.toggle("hidden",!canInvite);
+   tableInvitePanel.innerHTML=canInvite?'<div class="table-invite-heading"><div><b>UNDANG TEMAN</b><small>Taruhan '+fee.toLocaleString("id-ID")+' chip per pemain</small></div><span>+ TEMAN</span></div>'+(list.length?'<div class="table-invite-list">'+list.map(f=>'<div class="friend-row"><div><b>'+safe(f.username)+'</b><small>ID: '+safe(f.player_id)+'</small></div><div class="friend-actions"><button data-table-invite="'+f.friend_user_id+'">Undang</button></div></div>').join('')+'</div>':'<p class="hint">Belum ada teman untuk diundang.</p>'):'';
+  }
   if(requests.error){reqEl.innerHTML='<p class="hint">Permintaan teman belum dapat dimuat.</p>';return}
   const rs=requests.data||[];
   reqEl.innerHTML=rs.length?'<div class="friend-subtitle">PERMINTAAN TEMAN</div>'+rs.map(r=>'<div class="friend-row"><div><b>'+safe(r.username)+'</b><small>ID: '+safe(r.player_id)+' · '+(r.direction==='incoming'?'Masuk':'Terkirim')+'</small></div><div class="friend-actions">'+(r.direction==='incoming'?'<button data-accept-friend="'+r.request_id+'">Terima</button><button data-decline-friend="'+r.request_id+'">Tolak</button>':'Menunggu')+'</div></div>').join(''):'';
-  inviteEl.innerHTML=state.isHost&&state.dbMatchId?'<p class="hint">Undangan meja · Taruhan '+Number(sessionStorage.getItem("gapleEntryFee")||100).toLocaleString("id-ID")+' chip per pemain.</p>':'';
+  inviteEl.innerHTML='';
  }
  $("addFriendForm")?.addEventListener("submit",async e=>{
   e.preventDefault();if(!state.user){toast("Login terlebih dahulu.");return}
@@ -390,6 +398,14 @@ $("logoutButton").addEventListener("click",async()=>{
   const {error}=await state.client.rpc("send_friend_request",{p_friend_player_id:id});
   if(error){toast("Gagal menambah teman: "+error.message);return}
   $("addFriendForm").reset();toast("Permintaan teman dikirim.");loadFriends();
+ });
+ tableInvitePanel?.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-table-invite]");if(!b)return;
+  if(!state.dbMatchId||!state.isHost){toast("Buat meja terlebih dahulu untuk mengundang teman.");return}
+  b.disabled=true;
+  const {error}=await state.client.rpc("send_gaple_invite",{p_friend_user_id:b.dataset.tableInvite,p_match_id:state.dbMatchId});
+  b.disabled=false;
+  if(error)toast("Undangan gagal: "+error.message);else toast("Undangan berhasil dikirim.");
  });
  menu?.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
@@ -425,6 +441,9 @@ $("logoutButton").addEventListener("click",async()=>{
    pendingEl.innerHTML=rows.length?'<div class="friend-subtitle">UNDANGAN ROOM</div>'+rows.map(i=>'<div class="friend-row"><div><b>'+safe(i.inviter_name)+'</b><small>Room: '+safe(i.room_code)+' · Taruhan: '+Number(i.entry_fee).toLocaleString('id-ID')+' chip</small></div><div class="friend-actions"><button data-accept-invite="'+i.invite_id+'">Terima</button><button data-decline-invite="'+i.invite_id+'">Tolak</button></div></div>').join(''):'';
   }finally{invitePollBusy=false}
  }
+ const inviteStyle=document.createElement("style");
+ inviteStyle.textContent=".table-invite-panel{margin-top:16px;padding:14px 16px;background:#14271e;border:1px solid #76c94b40;border-radius:16px;box-shadow:0 8px 24px #0003}.table-invite-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#b8ed76;font-size:11px}.table-invite-heading small{display:block;color:#9aaf9f;font-size:10px;font-weight:400;margin-top:4px}.table-invite-heading span{font-size:9px;color:#d5e7cc}.table-invite-list{max-height:180px;overflow:auto}.table-invite-panel .friend-row{padding:8px 0;border-top:1px solid #ffffff12}.table-invite-panel .friend-actions button{background:#b8ed76;color:#142318;border:0;border-radius:7px;padding:7px 12px;font-weight:700;font-size:10px}";
+ document.head.appendChild(inviteStyle);
  const oldRefresh=refreshAccount;
  refreshAccount=async function(user){await oldRefresh(user);if(user){await loadFriends();await pollInvites()}else{reqEl.innerHTML='';friendsEl.innerHTML='<p class="hint">Login untuk melihat teman.</p>';pendingEl.innerHTML=''}};
  setInterval(pollInvites,10000);
