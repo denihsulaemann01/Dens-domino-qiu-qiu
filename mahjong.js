@@ -16,10 +16,10 @@ function paint(grid){
  }));
  lastGrid=grid;
 }
-function showBalance(n){$('mahjongBalance').textContent='Saldo: '+money(n)+' chip'}
+function showBalance(n){$('mahjongBalance').textContent='Saldo: '+money(n)+' chip';if($('mahjongBalanceValue'))$('mahjongBalanceValue').textContent=money(n)}
 function updateControls(){
  const s=app(),balance=Number(s?.balance||0);
- $('mahjongBet').textContent=money(bet);
+ $('mahjongBet').textContent=money(bet);if($('mahjongBetValue'))$('mahjongBetValue').textContent=money(bet);
  $('betMinus').disabled=busy||bet<=10||freeSpins>0;
  $('betPlus').disabled=busy||bet>=2000||freeSpins>0;
  $('mahjongSpin').disabled=busy||(freeSpins===0&&balance<bet);
@@ -66,7 +66,7 @@ async function spin(){
  if(freeSpins===0&&Number(s.balance)<bet){window.dominoApp?.toast('Chip tidak cukup.');return}
  busy=true;updateControls();
  $('mahjongStatus').textContent='Mengacak simbol...';
- $('mahjongResult').textContent='Semoga beruntung!';
+ $('mahjongResult').textContent='SEMOGA BERUNTUNG!';if($('mahjongWin'))$('mahjongWin').textContent='0.00';if($('mahjongWinValue'))$('mahjongWinValue').textContent='0.00';
  try{
   const {data,error}=await s.client.rpc('mahjong_spin',{p_bet:bet});
   if(error)throw error;
@@ -80,7 +80,7 @@ async function spin(){
   const parts=[];
   if(data.cascade_count>0)parts.push(data.cascade_count+'x Tumble');
   if(data.multiplier>1)parts.push('Multiplier '+data.multiplier+'x');
-  $('mahjongResult').textContent=data.payout>0?'MENANG '+money(data.payout)+' CHIP'+(parts.length?' · '+parts.join(' · '):''):'Belum menang'+(parts.length?' · '+parts.join(' · '):'');
+  $('mahjongResult').textContent=data.payout>0?'MENANG '+money(data.payout)+' CHIP'+(parts.length?' · '+parts.join(' · '):''):'BELUM MENANG'+(parts.length?' · '+parts.join(' · '):'');if($('mahjongWin'))$('mahjongWin').textContent=Number(data.payout||0).toFixed(2);if($('mahjongWinValue'))$('mahjongWinValue').textContent=money(data.payout||0);
   $('mahjongStatus').textContent=data.used_free_spin?'Free Spin digunakan':'Spin selesai';
   $('mahjongFreeSpins').textContent='Free Spin: '+freeSpins;
   await window.dominoApp.refreshAccount();
