@@ -378,11 +378,11 @@ $("logoutButton").addEventListener("click",async()=>{
   ]);
   if(fr.error){friendsEl.innerHTML='<p class="hint">Jalankan SQL fitur teman di Supabase terlebih dahulu.</p>';return}
   const list=fr.data||[];
-  friendsEl.innerHTML='<div class="friend-subtitle">DAFTAR TEMAN ('+list.length+')</div>'+(list.length?list.map(f=>'<div class="friend-row"><div><b>'+safe(f.username)+'</b><small>ID: '+safe(f.player_id)+'</small></div><div class="friend-actions">'+(state.isHost&&state.dbMatchId?'<button data-invite="'+f.friend_user_id+'">Undang</button>':'')+'<button class="remove-friend" data-remove="'+f.friend_user_id+'">Hapus</button></div></div>').join(''):'<p class="hint">Belum ada teman. Tambahkan menggunakan ID pemain.</p>');
+  friendsEl.innerHTML='<div class="friend-subtitle">DAFTAR TEMAN ('+list.length+')</div>'+(list.length?list.map(f=>'<div class="friend-row"><div><b>'+safe(f.username)+'</b><small>ID: '+safe(f.player_id)+'</small></div><div class="friend-actions">'+(state.isHost&&state.dbMatchId?'<button data-invite="'+f.friend_user_id+'">Undang · '+Number(sessionStorage.getItem("gapleEntryFee")||100).toLocaleString("id-ID")+' chip</button>':'')+'<button class="remove-friend" data-remove="'+f.friend_user_id+'">Hapus</button></div></div>').join(''):'<p class="hint">Belum ada teman. Tambahkan menggunakan ID pemain.</p>');
   if(requests.error){reqEl.innerHTML='<p class="hint">Permintaan teman belum dapat dimuat.</p>';return}
   const rs=requests.data||[];
   reqEl.innerHTML=rs.length?'<div class="friend-subtitle">PERMINTAAN TEMAN</div>'+rs.map(r=>'<div class="friend-row"><div><b>'+safe(r.username)+'</b><small>ID: '+safe(r.player_id)+' · '+(r.direction==='incoming'?'Masuk':'Terkirim')+'</small></div><div class="friend-actions">'+(r.direction==='incoming'?'<button data-accept-friend="'+r.request_id+'">Terima</button><button data-decline-friend="'+r.request_id+'">Tolak</button>':'Menunggu')+'</div></div>').join(''):'';
-  inviteEl.innerHTML=state.isHost&&state.dbMatchId?'<p class="hint">Tekan Undang di samping nama teman untuk mengirim undangan ke room ini.</p>':'';
+  inviteEl.innerHTML=state.isHost&&state.dbMatchId?'<p class="hint">Undangan meja · Taruhan '+Number(sessionStorage.getItem("gapleEntryFee")||100).toLocaleString("id-ID")+' chip per pemain.</p>':'';
  }
  $("addFriendForm")?.addEventListener("submit",async e=>{
   e.preventDefault();if(!state.user){toast("Login terlebih dahulu.");return}
@@ -422,7 +422,7 @@ $("logoutButton").addEventListener("click",async()=>{
    const {data,error}=await state.client.rpc("list_pending_gaple_invites");
    if(error){pendingEl.innerHTML='<p class="hint">Undangan belum tersedia. Pastikan SQL teman sudah dijalankan.</p>';return}
    const rows=data||[];
-   pendingEl.innerHTML=rows.length?'<div class="friend-subtitle">UNDANGAN ROOM</div>'+rows.map(i=>'<div class="friend-row"><div><b>'+safe(i.inviter_name)+'</b><small>Room: '+safe(i.room_code)+'</small></div><div class="friend-actions"><button data-accept-invite="'+i.invite_id+'">Gabung</button><button data-decline-invite="'+i.invite_id+'">Tolak</button></div></div>').join(''):'';
+   pendingEl.innerHTML=rows.length?'<div class="friend-subtitle">UNDANGAN ROOM</div>'+rows.map(i=>'<div class="friend-row"><div><b>'+safe(i.inviter_name)+'</b><small>Room: '+safe(i.room_code)+' · Taruhan: '+Number(i.entry_fee).toLocaleString('id-ID')+' chip</small></div><div class="friend-actions"><button data-accept-invite="'+i.invite_id+'">Terima</button><button data-decline-invite="'+i.invite_id+'">Tolak</button></div></div>').join(''):'';
   }finally{invitePollBusy=false}
  }
  const oldRefresh=refreshAccount;
