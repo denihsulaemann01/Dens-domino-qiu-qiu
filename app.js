@@ -204,12 +204,12 @@ function showRecoveryView(view){
   $("showLogin").classList.toggle("hidden",view!=="login");$("showSignup").classList.toggle("hidden",view!=="login");
 }
 function updateLevelDisplay(){
-  const xp=Number(state.xp||0),level=Math.floor(xp/100),progress=xp%100;
+  const xp=Math.min(10000,Math.max(0,Number(state.xp||0))),level=Math.min(100,Math.floor(xp/100)),progress=level>=100?100:xp%100;
   const levelEl=$("playerLevel"),xpEl=$("playerXp"),bar=$("playerXpBar"),next=$("playerXpNext");
   if(levelEl)levelEl.textContent="LEVEL "+level;
   if(xpEl)xpEl.textContent=xp.toLocaleString("id-ID")+" XP";
   if(bar)bar.style.width=progress+"%";
-  if(next)next.textContent=level>=7?"Mahjong terbuka!":"Butuh "+(100-progress)+" XP lagi untuk Level "+(level+1);
+  if(next)next.textContent=level>=100?"Level maksimal tercapai!":level>=7?"Mahjong terbuka!":"Butuh "+(100-progress)+" XP lagi untuk Level "+(level+1);
   const card=$("openMahjongCard");
   if(card){const locked=level<7;card.classList.toggle("is-locked",locked);const sub=card.querySelector(".game-card-subtitle");if(sub)sub.textContent=locked?"Terkunci • Buka di Level 7":"Putar gulungan dan raih hadiah";card.setAttribute("aria-label",locked?"Mahjong terkunci sampai Level 7":"Mahjong Ways");}
 }
