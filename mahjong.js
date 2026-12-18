@@ -84,15 +84,18 @@ async function animateWin(payout,multiplier,previousFreeSpins,nextFreeSpins){
 function showBalance(n){$('mahjongBalance').textContent='Saldo: '+money(n)+' chip';if($('mahjongBalanceValue'))$('mahjongBalanceValue').textContent=money(n)}
 function updateControls(){
  const s=app(),balance=Number(s?.balance||0);
- $('mahjongBet').textContent=money(bet);if($('mahjongBetValue'))$('mahjongBetValue').textContent=money(bet);
+ if($('mahjongBet'))$('mahjongBet').textContent=money(bet);
+ if($('mahjongBetValue'))$('mahjongBetValue').textContent=money(bet);
  const betInput=$('mahjongBetInput');if(betInput&&document.activeElement!==betInput)betInput.value=String(bet);
- $('betMinus').disabled=busy||bet<=100;
- $('betPlus').disabled=busy||bet>=500000;
+ if($('betMinus'))$('betMinus').disabled=busy||bet<=100;
+ if($('betPlus'))$('betPlus').disabled=busy||bet>=500000;
  document.querySelectorAll('[data-bet-option]').forEach(el=>el.classList.toggle('selected',Number(el.dataset.betOption)===bet));
- $('mahjongSpin').disabled=busy||(freeSpins===0&&balance<bet);
- $('mahjongSpin').textContent=busy?'MEMUTAR...':freeSpins>0?'FREE SPIN':'SPIN';
- $('mahjongTurbo').textContent='TURBO: '+(turbo?'ON':'OFF');
- $('mahjongFreeSpins').textContent='Free Spin: '+freeSpins;
+ if($('mahjongSpin')){
+  $('mahjongSpin').disabled=busy||(freeSpins===0&&balance<bet);
+  $('mahjongSpin').textContent=busy?'MEMUTAR...':freeSpins>0?'FREE SPIN':'SPIN';
+ }
+ if($('mahjongTurbo'))$('mahjongTurbo').textContent='TURBO: '+(turbo?'ON':'OFF');
+ if($('mahjongFreeSpins'))$('mahjongFreeSpins').textContent='Free Spin: '+freeSpins;
 }
 function paintIdleGrid(){
  const pool=Object.keys(symbols).filter(sym=>sym!=='WILD'&&sym!=='SCATTER');
