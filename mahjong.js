@@ -2,7 +2,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const app=()=>window.dominoApp?.getState?.();
-let bet=10,busy=false,turbo=false,lastGrid=null,freeSpins=0;
+let bet=100,busy=false,turbo=false,lastGrid=null,freeSpins=0;
+const betOptions=[100,500,2000,5000,10000,100000,300000,500000];
 const symbols={"CHARACTER_1":"一萬","BAMBOO_1":"🎋一","CIRCLE_1":"●","CHARACTER_2":"二萬","BAMBOO_2":"🎋二","CIRCLE_2":"●●","CHARACTER_3":"三萬","BAMBOO_3":"🎋三","CIRCLE_3":"●●●","CHARACTER_4":"四萬","BAMBOO_4":"🎋四","CIRCLE_4":"●●●●","CHARACTER_5":"五萬","BAMBOO_5":"🎋五","CIRCLE_5":"●●●●●","CHARACTER_6":"六萬","BAMBOO_6":"🎋六","CIRCLE_6":"●●●●●●","CHARACTER_7":"七萬","BAMBOO_7":"🎋七","CIRCLE_7":"●●●●●●●","CHARACTER_8":"八萬","BAMBOO_8":"🎋八","CIRCLE_8":"●●●●●●●●","CHARACTER_9":"九萬","BAMBOO_9":"🎋九","CIRCLE_9":"●●●●●●●●●","WIND_EAST":"東","WIND_SOUTH":"南","WIND_WEST":"西","WIND_NORTH":"北","DRAGON_RED":"中","DRAGON_GREEN":"發","DRAGON_WHITE":"白","FLOWER_PLUM":"🌸","FLOWER_ORCHID":"蘭","FLOWER_CHRYSANTHEMUM":"菊","FLOWER_BAMBOO":"竹","SEASON_SPRING":"春","SEASON_SUMMER":"夏","SEASON_AUTUMN":"秋","SEASON_WINTER":"冬","WILD":"⭐","SCATTER":"🌺"};
 const money=n=>Number(n||0).toLocaleString('id-ID');
 function setTileVisual(cell,sym){
@@ -84,8 +85,10 @@ function showBalance(n){$('mahjongBalance').textContent='Saldo: '+money(n)+' chi
 function updateControls(){
  const s=app(),balance=Number(s?.balance||0);
  $('mahjongBet').textContent=money(bet);if($('mahjongBetValue'))$('mahjongBetValue').textContent=money(bet);
- $('betMinus').disabled=busy||bet<=10;
- $('betPlus').disabled=busy||bet>=2000;
+ const betInput=$('mahjongBetInput');if(betInput&&document.activeElement!==betInput)betInput.value=String(bet);
+ $('betMinus').disabled=busy||bet<=100;
+ $('betPlus').disabled=busy||bet>=500000;
+ document.querySelectorAll('[data-bet-option]').forEach(el=>el.classList.toggle('selected',Number(el.dataset.betOption)===bet));
  $('mahjongSpin').disabled=busy||(freeSpins===0&&balance<bet);
  $('mahjongSpin').textContent=busy?'MEMUTAR...':freeSpins>0?'FREE SPIN':'SPIN';
  $('mahjongTurbo').textContent='TURBO: '+(turbo?'ON':'OFF');
@@ -188,8 +191,11 @@ async function spin(){
 }
 $('openMahjongCard')?.addEventListener('click',openGame);
 $('backMahjong')?.addEventListener('click',()=>{$('mahjongView').classList.add('hidden');$('homeView').classList.remove('hidden')});
-$('betMinus')?.addEventListener('click',()=>{if(!busy)bet=Math.max(10,bet-10);updateControls()});
-$('betPlus')?.addEventListener('click',()=>{if(!busy)bet=Math.min(2000,bet+10);updateControls()});
+$('betMinus')?.addEventListener('click',()=>{if(!busy){const i=betOptions.indexOf(bet);bet=i>0?betOptions[i-1]:betOptions[0];updateControls()}});
+$('betPlus')?.addEventListener('click',()=>{if(!busy){const i=betOptions.indexOf(bet);bet=i>=0?betOptions[Math.min(i+1,betOptions.length-1)]:betOptions.find(v=>v>bet)||500000;updateControls()}});
+$('mahjongBetInput')?.addEventListener('input',e=>{const raw=e.target.value.replace(/[^0-9]/g,'');if(raw==='')return;const n=Math.min(500000,Math.max(100,Number(raw)));bet=n;updateControls()});
+$('mahjongBetInput')?.addEventListener('change',e=>{const n=Number(e.target.value);bet=Number.isFinite(n)?Math.min(500000,Math.max(100,Math.floor(n))):100;updateControls()});
+document.querySelectorAll('[data-bet-option]').forEach(el=>el.addEventListener('click',()=>{if(!busy){bet=Number(el.dataset.betOption);updateControls()}}));
 $('mahjongSpin')?.addEventListener('click',spin);
 $('mahjongTurbo')?.addEventListener('click',()=>{turbo=!turbo;updateControls()});
 })();
