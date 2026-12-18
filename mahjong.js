@@ -191,11 +191,11 @@ async function spin(){
 }
 $('openMahjongCard')?.addEventListener('click',openGame);
 $('backMahjong')?.addEventListener('click',()=>{$('mahjongView').classList.add('hidden');$('homeView').classList.remove('hidden')});
-$('betMinus')?.addEventListener('click',()=>{if(!busy){const i=betOptions.indexOf(bet);bet=i>0?betOptions[i-1]:betOptions[0];updateControls()}});
-$('betPlus')?.addEventListener('click',()=>{if(!busy){const i=betOptions.indexOf(bet);bet=i>=0?betOptions[Math.min(i+1,betOptions.length-1)]:betOptions.find(v=>v>bet)||500000;updateControls()}});
+$('betMinus')?.addEventListener('click',()=>{if(!busy){bet=betOptions.filter(v=>v<bet).at(-1)||betOptions[0];updateControls()}});
+$('betPlus')?.addEventListener('click',()=>{if(!busy){bet=betOptions.find(v=>v>bet)||betOptions[betOptions.length-1];updateControls()}});
 $('mahjongBetInput')?.addEventListener('input',e=>{const raw=e.target.value.replace(/[^0-9]/g,'');if(raw==='')return;const n=Math.min(500000,Math.max(100,Number(raw)));bet=n;updateControls()});
 $('mahjongBetInput')?.addEventListener('change',e=>{const n=Number(e.target.value);bet=Number.isFinite(n)?Math.min(500000,Math.max(100,Math.floor(n))):100;updateControls()});
-document.querySelectorAll('[data-bet-option]').forEach(el=>el.addEventListener('click',()=>{if(!busy){bet=Number(el.dataset.betOption);updateControls()}}));
+
 $('mahjongSpin')?.addEventListener('click',spin);
 $('mahjongTurbo')?.addEventListener('click',()=>{turbo=!turbo;updateControls()});
 })();
