@@ -91,11 +91,17 @@ function updateControls(){
  $('mahjongTurbo').textContent='TURBO: '+(turbo?'ON':'OFF');
  $('mahjongFreeSpins').textContent='Free Spin: '+freeSpins;
 }
+function paintIdleGrid(){
+ const pool=Object.keys(symbols).filter(sym=>sym!=='WILD'&&sym!=='SCATTER');
+ const grid=Array.from({length:5},()=>Array.from({length:5},()=>pool[Math.floor(Math.random()*pool.length)]));
+ paint(grid);
+}
 function openGame(){
  const s=app();
  if(!s?.user){window.dominoApp?.toast('Silakan login terlebih dahulu.');return}
  if(s.role!=='player'){window.dominoApp?.toast('Akun admin tidak dapat bermain.');return}
  $('homeView').classList.add('hidden');$('gameView').classList.add('hidden');$('mahjongView').classList.remove('hidden');
+ if(!lastGrid)paintIdleGrid();
  showBalance(s.balance);updateMultiplier(0);updateControls();loadState();
 }
 async function loadState(){
