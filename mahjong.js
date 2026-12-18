@@ -4,15 +4,6 @@ const $=id=>document.getElementById(id);
 const app=()=>window.dominoApp?.getState?.();
 let bet=10,busy=false,turbo=false,lastGrid=null,freeSpins=0;
 const symbols={"CHARACTER_1":"一萬","BAMBOO_1":"🎋一","CIRCLE_1":"●","CHARACTER_2":"二萬","BAMBOO_2":"🎋二","CIRCLE_2":"●●","CHARACTER_3":"三萬","BAMBOO_3":"🎋三","CIRCLE_3":"●●●","CHARACTER_4":"四萬","BAMBOO_4":"🎋四","CIRCLE_4":"●●●●","CHARACTER_5":"五萬","BAMBOO_5":"🎋五","CIRCLE_5":"●●●●●","CHARACTER_6":"六萬","BAMBOO_6":"🎋六","CIRCLE_6":"●●●●●●","CHARACTER_7":"七萬","BAMBOO_7":"🎋七","CIRCLE_7":"●●●●●●●","CHARACTER_8":"八萬","BAMBOO_8":"🎋八","CIRCLE_8":"●●●●●●●●","CHARACTER_9":"九萬","BAMBOO_9":"🎋九","CIRCLE_9":"●●●●●●●●●","WIND_EAST":"東","WIND_SOUTH":"南","WIND_WEST":"西","WIND_NORTH":"北","DRAGON_RED":"中","DRAGON_GREEN":"發","DRAGON_WHITE":"白","FLOWER_PLUM":"🌸","FLOWER_ORCHID":"蘭","FLOWER_CHRYSANTHEMUM":"菊","FLOWER_BAMBOO":"竹","SEASON_SPRING":"春","SEASON_SUMMER":"夏","SEASON_AUTUMN":"秋","SEASON_WINTER":"冬","WILD":"⭐","SCATTER":"🌺"};
-const tileImages={
- "BAMBOO_1":"bamboo_1.png","BAMBOO_2":"bamboo_2.png","BAMBOO_3":"bamboo_3.png","BAMBOO_4":"bamboo_4.png","BAMBOO_5":"bamboo_5.png",
- "CIRCLE_1":"circle_1.png","CIRCLE_2":"circle_2.png","CIRCLE_3":"circle_3.png","CIRCLE_4":"circle_4.png","CIRCLE_5":"circle_5.png",
- "DRAGON_GREEN":"dragon_green.png","DRAGON_RED":"dragon_red.png",
- "WIND_EAST":"wind_east.png","WIND_SOUTH":"wind_south.png","WIND_WEST":"wind_west.png","WIND_NORTH":"wind_north.png",
- "FLOWER_PLUM":"flower_plum.png","FLOWER_CHRYSANTHEMUM":"flower_chrysanthemum.png",
- "SEASON_SPRING":"season_spring.png","SEASON_SUMMER":"season_summer.png","SEASON_AUTUMN":"season_autumn.png","SEASON_WINTER":"season_winter.png",
- "WILD":"wild.png","SCATTER":"scatter.png"
-};
 const money=n=>Number(n||0).toLocaleString('id-ID');
 function setTileVisual(cell,sym){
  const file=tileImages[sym];
@@ -29,7 +20,7 @@ function paint(grid){
  grid.forEach(row=>row.forEach(sym=>{
   const cell=document.createElement('div');
   cell.className='mahjong-cell'+(sym==='WILD'?' wild':sym==='SCATTER'?' scatter':'');
-  cell.title=sym;setTileVisual(cell,sym);
+  cell.textContent=symbols[sym]||'牌';cell.title=sym;
   el.appendChild(cell);
  }));
  lastGrid=grid;
@@ -121,14 +112,14 @@ async function animateReels(finalGrid){
   for(let tick=0;tick<(turbo?5:12);tick++){
    for(let row=0;row<rows;row++){
     const cell=cells[row*cols+col];if(!cell)continue;
-    const sym=pool[Math.floor(Math.random()*pool.length)];cell.title=sym;setTileVisual(cell,sym);
+    const sym=pool[Math.floor(Math.random()*pool.length)];cell.textContent=symbols[sym]||'牌';cell.title=sym;
     cell.className='mahjong-cell reel-spinning'+(sym==='WILD'?' wild':sym==='SCATTER'?' scatter':'');
    }
    await delay(turbo?28:48);
   }
   for(let row=0;row<rows;row++){
    const cell=cells[row*cols+col],sym=finalGrid[row][col];if(!cell)continue;
-   cell.title=sym;setTileVisual(cell,sym);cell.className='mahjong-cell'+(sym==='WILD'?' wild':sym==='SCATTER'?' scatter':'');
+   cell.textContent=symbols[sym]||'牌';cell.title=sym;cell.className='mahjong-cell'+(sym==='WILD'?' wild':sym==='SCATTER'?' scatter':'');
   }
   await delay(turbo?18:100);
  }
