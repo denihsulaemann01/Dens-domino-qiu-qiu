@@ -332,3 +332,7 @@ body.logged-in .account-line,body.logged-in .wallet-line{margin:5px 0 12px}
 .mahjong-symbol.flower,.mahjong-symbol.season{color:#bd332b}
 .mahjong-cell.wild{background:linear-gradient(145deg,#fff4b2,#edbd45 58%,#a96317)}
 .mahjong-cell.scatter{background:linear-gradient(145deg,#fff0cf,#e4b3e9 56%,#7844a2)}
+
+
+/* XP dan level pemain */
+.level-panel{margin-top:16px;padding:13px 15px;border:1px solid #9be85b55;border-radius:13px;background:linear-gradient(120deg,#102f1e,#0a2116)}.level-panel-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.level-panel-top strong{color:#d0ff86;font-size:13px;letter-spacing:1px}.level-panel-top span{color:#f5d77d;font-size:12px;font-weight:800}.level-progress{height:9px;overflow:hidden;border-radius:20px;background:#06150d;border:1px solid #ffffff16}.level-progress i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#79d63d,#d4ff80);transition:width .3s}.level-panel small{display:block;margin-top:8px;color:#a9c2ae;font-size:10px}.game-card.is-locked{filter:saturate(.55);opacity:.72}.game-card.is-locked .game-card-subtitle{color:#f0cf76}
