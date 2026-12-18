@@ -336,3 +336,17 @@ body.logged-in .account-line,body.logged-in .wallet-line{margin:5px 0 12px}
 
 /* XP dan level pemain */
 .level-panel{margin-top:16px;padding:13px 15px;border:1px solid #9be85b55;border-radius:13px;background:linear-gradient(120deg,#102f1e,#0a2116)}.level-panel-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.level-panel-top strong{color:#d0ff86;font-size:13px;letter-spacing:1px}.level-panel-top span{color:#f5d77d;font-size:12px;font-weight:800}.level-progress{height:9px;overflow:hidden;border-radius:20px;background:#06150d;border:1px solid #ffffff16}.level-progress i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#79d63d,#d4ff80);transition:width .3s}.level-panel small{display:block;margin-top:8px;color:#a9c2ae;font-size:10px}.game-card.is-locked{filter:saturate(.55);opacity:.72}.game-card.is-locked .game-card-subtitle{color:#f0cf76}
+
+/* VEXALORA visual identity */
+:root{--bg:#090611;--panel:#171025;--panel2:#241538;--green:#f2c35c;--gold:#f7d77f;--muted:#b8a9c8;--white:#fff8ec;--line:rgba(220,178,255,.16)}
+body{background:radial-gradient(ellipse at 50% -20%,#46206b 0%,#1b0e2b 40%,var(--bg) 82%)}
+.brand-logo{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 0 12px #e8ad4b55)}
+.brand-copy{font-size:14px;letter-spacing:2px}
+.brand-copy strong{color:#fff0c5;text-shadow:0 0 18px #d99c3d55}
+.brand-copy strong span{color:var(--gold)}
+.brand-copy small{color:#c9afd9;letter-spacing:2.2px}
+.setup-card{background:linear-gradient(145deg,#251638,#140d21);border-color:rgba(219,173,255,.2);box-shadow:0 20px 70px #0006}
+.btn-primary{background:linear-gradient(135deg,#ffe49a,#d99a32);color:#24142d;box-shadow:0 6px 20px #d99a3233}
+.btn-secondary{background:#342047;color:#f4dfb7;border:1px solid #805a9d}
+.table-logo{color:#f4c45d;text-shadow:0 0 20px #e8a73599}
+footer{color:#a994bd}
