@@ -35,8 +35,8 @@ function showBalance(n){$('mahjongBalance').textContent='Saldo: '+money(n)+' chi
 function updateControls(){
  const s=app(),balance=Number(s?.balance||0);
  $('mahjongBet').textContent=money(bet);if($('mahjongBetValue'))$('mahjongBetValue').textContent=money(bet);
- $('betMinus').disabled=busy||bet<=10||freeSpins>0;
- $('betPlus').disabled=busy||bet>=2000||freeSpins>0;
+ $('betMinus').disabled=busy||bet<=10;
+ $('betPlus').disabled=busy||bet>=2000;
  $('mahjongSpin').disabled=busy||(freeSpins===0&&balance<bet);
  $('mahjongSpin').textContent=busy?'MEMUTAR...':freeSpins>0?'FREE SPIN':'SPIN';
  $('mahjongTurbo').textContent='TURBO: '+(turbo?'ON':'OFF');
@@ -94,7 +94,7 @@ async function spin(){
   s.balance=Number(data.balance||0);
   const parts=[];
   if(data.cascade_count>0)parts.push(data.cascade_count+'x Tumble');
-  if(data.payout>0&&data.multiplier>0){updateMultiplier(data.multiplier);parts.push('Multiplier x'+data.multiplier)}else{updateMultiplier(0)}
+  if(Number(data.cascade_count)>0&&Number(data.multiplier)>0){updateMultiplier(data.multiplier);parts.push('Multiplier x'+data.multiplier)}else{updateMultiplier(0)}
   $('mahjongResult').textContent=data.payout>0?'MENANG '+money(data.payout)+' CHIP'+(parts.length?' · '+parts.join(' · '):''):'BELUM MENANG'+(parts.length?' · '+parts.join(' · '):'');if($('mahjongWin'))$('mahjongWin').textContent=Number(data.payout||0).toFixed(2);if($('mahjongWinValue'))$('mahjongWinValue').textContent=money(data.payout||0);
   $('mahjongStatus').textContent=data.used_free_spin?'Free Spin digunakan':'Spin selesai';
   $('mahjongFreeSpins').textContent='Free Spin: '+freeSpins;
@@ -110,8 +110,8 @@ async function spin(){
 }
 $('openMahjongCard')?.addEventListener('click',openGame);
 $('backMahjong')?.addEventListener('click',()=>{$('mahjongView').classList.add('hidden');$('homeView').classList.remove('hidden')});
-$('betMinus')?.addEventListener('click',()=>{if(!busy&&freeSpins===0)bet=Math.max(10,bet-10);updateControls()});
-$('betPlus')?.addEventListener('click',()=>{if(!busy&&freeSpins===0)bet=Math.min(2000,bet+10);updateControls()});
+$('betMinus')?.addEventListener('click',()=>{if(!busy)bet=Math.max(10,bet-10);updateControls()});
+$('betPlus')?.addEventListener('click',()=>{if(!busy)bet=Math.min(2000,bet+10);updateControls()});
 $('mahjongSpin')?.addEventListener('click',spin);
 $('mahjongTurbo')?.addEventListener('click',()=>{turbo=!turbo;updateControls()});
 })();
