@@ -277,21 +277,3 @@ body.logged-in .account-line,body.logged-in .wallet-line{margin:5px 0 12px}
 @keyframes wildShine{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.6);transform:scale(1.07)}}
 .free-spin-pop{animation:freeSpinPop .65s ease}
 @keyframes freeSpinPop{0%{transform:scale(1);color:#ffe6a4}45%{transform:scale(1.35);color:#fff6a5;text-shadow:0 0 15px #ffdc55}100%{transform:scale(1);color:#ffe6a4}}
-
- 
-/* Render uploaded Mahjong PNG tile artwork */
-.mahjong-cell{display:grid;place-items:center;padding:3px;overflow:hidden}
-.mahjong-tile-img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;user-select:none}
-.mahjong-cell.wild .mahjong-tile-img,.mahjong-cell.scatter .mahjong-tile-img{width:94%;height:94%;object-fit:contain}
-
-
-/* Preserve each Mahjong PNG's natural aspect ratio */
-.mahjong-cell .mahjong-tile-img{
-  width:auto;
-  height:auto;
-  max-width:100%;
-  max-height:100%;
-  object-fit:contain;
-  display:block;
-  margin:auto;
-}
