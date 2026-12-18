@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const app=()=>window.dominoApp?.getState?.();
 let bet=10,busy=false,turbo=false,lastGrid=null,freeSpins=0;
-const symbols={DRAGON:'🐉',RED:'🀄',GREEN:'🀅',BAMBOO:'🎋',CIRCLE:'🔴',NUMBER:'🀆',WILD:'⭐',SCATTER:'🌸'};
+const symbols={"CHARACTER_1":"🀇","CHARACTER_2":"🀈","CHARACTER_3":"🀉","CHARACTER_4":"🀊","CHARACTER_5":"🀋","CHARACTER_6":"🀌","CHARACTER_7":"🀍","CHARACTER_8":"🀎","CHARACTER_9":"🀏","BAMBOO_1":"🀐","BAMBOO_2":"🀑","BAMBOO_3":"🀒","BAMBOO_4":"🀓","BAMBOO_5":"🀔","BAMBOO_6":"🀕","BAMBOO_7":"🀖","BAMBOO_8":"🀗","BAMBOO_9":"🀘","CIRCLE_1":"🀙","CIRCLE_2":"🀚","CIRCLE_3":"🀛","CIRCLE_4":"🀜","CIRCLE_5":"🀝","CIRCLE_6":"🀞","CIRCLE_7":"🀟","CIRCLE_8":"🀠","CIRCLE_9":"🀡","WIND_EAST":"🀀","WIND_SOUTH":"🀁","WIND_WEST":"🀂","WIND_NORTH":"🀃","DRAGON_RED":"🀄","DRAGON_GREEN":"🀅","DRAGON_WHITE":"🀆","FLOWER_PLUM":"🀢","FLOWER_ORCHID":"🀣","FLOWER_CHRYSANTHEMUM":"🀤","FLOWER_BAMBOO":"🀥","SEASON_SPRING":"🀦","SEASON_SUMMER":"🀧","SEASON_AUTUMN":"🀨","SEASON_WINTER":"🀩","WILD":"⭐","SCATTER":"🌺"};
 const money=n=>Number(n||0).toLocaleString('id-ID');
 function paint(grid){
  const el=$('mahjongGrid');if(!el||!Array.isArray(grid))return;
