@@ -20,16 +20,56 @@ function updateMultiplier(value){
  const m=Number(value)||0;
  const head=document.querySelector('.mahjong-multiplier-head');
  const bar=document.querySelector('.mahjong-multipliers');
- const visible=m>0;
- if(head)head.style.display=visible?'flex':'none';
- if(bar)bar.style.display=visible?'grid':'none';
- if(!visible)return;
- const display=$('mahjongMultiplierValue');if(display)display.textContent='x'+m;
+ if(head)head.style.display='flex';
+ if(bar)bar.style.display='grid';
+ const display=$('mahjongMultiplierValue');if(display)display.textContent=m>0?'x'+m:'';
  document.querySelectorAll('.mahjong-multipliers [data-multiplier]').forEach(el=>{
   const tier=Number(el.dataset.multiplier);
-  el.classList.toggle('reached',m>=tier);
-  el.classList.toggle('active',tier===m);
+  el.classList.toggle('reached',m>0&&m>=tier);
+  el.classList.toggle('active',m>0&&tier===m);
  });
+}
+async function animateWin(payout,multiplier,previousFreeSpins,nextFreeSpins){
+ const grid=$('mahjongGrid');
+ if(grid){
+  grid.classList.add('celebrating');
+  grid.querySelectorAll('.mahjong-cell').forEach((cell,i)=>{
+   cell.style.setProperty('--win-delay',(i*22)+'ms');
+   if(cell.title==='WILD')cell.classList.add('wild-glow');
+  });
+ }
+ const tiers=[1,2,3,5];
+ if(Number(payout)>0){
+  for(const tier of tiers){
+   document.querySelectorAll('.mahjong-multipliers [data-multiplier]').forEach(el=>el.classList.toggle('rolling',Number(el.dataset.multiplier)===tier));
+   await delay(turbo?65:115);
+  }
+ }
+ document.querySelectorAll('.mahjong-multipliers [data-multiplier]').forEach(el=>el.classList.remove('rolling'));
+ updateMultiplier(Number(payout)>0?multiplier:0);
+ const winEl=$('mahjongWin'),winValue=$('mahjongWinValue');
+ const target=Number(payout)||0;
+ if(target>0){
+  const duration=turbo?350:850,start=performance.now();
+  await new Promise(resolve=>{
+   const step=now=>{
+    const p=Math.min(1,(now-start)/duration);
+    const eased=1-Math.pow(1-p,3),value=Math.round(target*eased);
+    if(winEl)winEl.textContent=value.toFixed(2);
+    if(winValue)winValue.textContent=money(value);
+    if(p<1)requestAnimationFrame(step);else resolve();
+   };requestAnimationFrame(step);
+  });
+ }else{
+  if(winEl)winEl.textContent='0.00';
+  if(winValue)winValue.textContent='0';
+ }
+ if(Number(nextFreeSpins)>Number(previousFreeSpins)){
+  const free=$('mahjongFreeSpins');
+  if(free){free.classList.remove('free-spin-pop');void free.offsetWidth;free.classList.add('free-spin-pop');}
+ }
+ await delay(turbo?80:280);
+ if(grid){grid.classList.remove('celebrating');grid.querySelectorAll('.wild-glow').forEach(el=>el.classList.remove('wild-glow'));}
 }
 function showBalance(n){$('mahjongBalance').textContent='Saldo: '+money(n)+' chip';if($('mahjongBalanceValue'))$('mahjongBalanceValue').textContent=money(n)}
 function updateControls(){
@@ -89,13 +129,13 @@ async function spin(){
   if(data.initial_grid)paint(data.initial_grid);
   $('mahjongStatus').textContent='Gulungan berputar dari kiri ke kanan...';
   await animateReels(data.grid);
-  freeSpins=Number(data.free_spins||0);
+  const previousFreeSpins=freeSpins;freeSpins=Number(data.free_spins||0);
   showBalance(data.balance);
   s.balance=Number(data.balance||0);
   const parts=[];
   if(data.cascade_count>0)parts.push(data.cascade_count+'x Tumble');
-  if(Number(data.payout)>0&&Number(data.multiplier)>0){updateMultiplier(data.multiplier);parts.push('Multiplier x'+data.multiplier)}else{updateMultiplier(0)}
-  $('mahjongResult').textContent=data.payout>0?'MENANG '+money(data.payout)+' CHIP'+(parts.length?' · '+parts.join(' · '):''):'BELUM MENANG'+(parts.length?' · '+parts.join(' · '):'');if($('mahjongWin'))$('mahjongWin').textContent=Number(data.payout||0).toFixed(2);if($('mahjongWinValue'))$('mahjongWinValue').textContent=money(data.payout||0);
+  if(Number(data.payout)>0&&Number(data.multiplier)>0)parts.push('Multiplier x'+data.multiplier);await animateWin(data.payout,data.multiplier,previousFreeSpins,freeSpins);
+  $('mahjongResult').textContent=data.payout>0?'MENANG '+money(data.payout)+' CHIP'+(parts.length?' · '+parts.join(' · '):''):'BELUM MENANG'+(parts.length?' · '+parts.join(' · '):'');
   $('mahjongStatus').textContent=data.used_free_spin?'Free Spin digunakan':'Spin selesai';
   $('mahjongFreeSpins').textContent='Free Spin: '+freeSpins;
   await window.dominoApp.refreshAccount();
