@@ -129,33 +129,52 @@ async function spin(){
  if(busy||!s?.user||!s.client)return;
  if(freeSpins===0&&Number(s.balance)<bet){window.dominoApp?.toast('Chip tidak cukup.');return}
  busy=true;updateControls();
- $('mahjongStatus').textContent='Mengacak simbol...';
- updateMultiplier(0);$('mahjongResult').textContent='SEMOGA BERUNTUNG!';if($('mahjongWin'))$('mahjongWin').textContent='0.00';if($('mahjongWinValue'))$('mahjongWinValue').textContent='0.00';
+ const batch={spins:0,wins:0,losses:0,total:0,bestMultiplier:0,usedFree:false};
  try{
-  const {data,error}=await s.client.rpc('mahjong_spin',{p_bet:bet});
-  if(error)throw error;
-  if(!data?.success)throw new Error('Hasil spin tidak valid.');
-  if(data.initial_grid)paint(data.initial_grid);
-  $('mahjongStatus').textContent='Gulungan berputar dari kiri ke kanan...';
-  await animateReels(data.grid);
-  const previousFreeSpins=freeSpins;freeSpins=Number(data.free_spins||0);
-  showBalance(data.balance);
-  s.balance=Number(data.balance||0);
-  const parts=[];
-  if(data.cascade_count>0)parts.push(data.cascade_count+'x Tumble');
-  if(Number(data.payout)>0&&Number(data.multiplier)>0)parts.push('Multiplier x'+data.multiplier);await animateWin(data.payout,data.multiplier,previousFreeSpins,freeSpins);
-  $('mahjongResult').textContent=data.payout>0?'MENANG '+money(data.payout)+' CHIP'+(parts.length?' · '+parts.join(' · '):''):'BELUM MENANG'+(parts.length?' · '+parts.join(' · '):'');
-  $('mahjongStatus').textContent=data.used_free_spin?'Free Spin digunakan':'Spin selesai';
-  $('mahjongFreeSpins').textContent='Free Spin: '+freeSpins;
+  do{
+   $('mahjongStatus').textContent=freeSpins>0?'Free Spin otomatis berjalan...':'Mengacak simbol...';
+   updateMultiplier(0);
+   $('mahjongResult').textContent=freeSpins>0?'FREE SPIN BERJALAN':'SEMOGA BERUNTUNG!';
+   if($('mahjongWin'))$('mahjongWin').textContent='0.00';
+   if($('mahjongWinValue'))$('mahjongWinValue').textContent='0.00';
+   const {data,error}=await s.client.rpc('mahjong_spin',{p_bet:bet});
+   if(error)throw error;
+   if(!data?.success)throw new Error('Hasil spin tidak valid.');
+   if(data.initial_grid)paint(data.initial_grid);
+   $('mahjongStatus').textContent='Gulungan berputar dari kiri ke kanan...';
+   await animateReels(data.grid);
+   const previousFreeSpins=freeSpins;
+   freeSpins=Number(data.free_spins||0);
+   const payout=Number(data.payout)||0,multiplier=Number(data.multiplier)||0;
+   batch.spins++;batch.total+=payout;
+   if(payout>0)batch.wins++;else batch.losses++;
+   batch.bestMultiplier=Math.max(batch.bestMultiplier,multiplier);
+   if(data.used_free_spin)batch.usedFree=true;
+   showBalance(data.balance);s.balance=Number(data.balance||0);
+   const parts=[];
+   if(data.cascade_count>0)parts.push(data.cascade_count+'x Tumble');
+   if(payout>0&&multiplier>0)parts.push('Multiplier x'+multiplier);
+   await animateWin(payout,multiplier,previousFreeSpins,freeSpins);
+   $('mahjongResult').textContent=payout>0?'MENANG '+money(payout)+' CHIP'+(parts.length?' · '+parts.join(' · '):''):'BELUM MENANG'+(parts.length?' · '+parts.join(' · '):'');
+   $('mahjongStatus').textContent=data.used_free_spin?'Free Spin digunakan':'Spin selesai';
+   $('mahjongFreeSpins').textContent='Free Spin: '+freeSpins;
+   updateControls();
+   if(freeSpins>0){$('mahjongStatus').textContent='Free Spin otomatis: tersisa '+freeSpins;await delay(turbo?180:500);}
+  }while(freeSpins>0);
   await window.dominoApp.refreshAccount();
-  showBalance(data.balance);
+  const fresh=app();if(fresh?.balance!==undefined)showBalance(fresh.balance);
+  if(batch.usedFree){
+   const outcome=batch.wins>batch.losses?'LEBIH BANYAK MENANG':batch.wins<batch.losses?'LEBIH BANYAK KALAH':'HASIL SEIMBANG';
+   $('mahjongResult').textContent='TOTAL HADIAH FREE SPIN: '+money(batch.total)+' CHIP';
+   $('mahjongStatus').textContent='Selesai · '+batch.spins+' putaran · '+batch.wins+' menang / '+batch.losses+' kalah · '+outcome+' · Pengali tertinggi x'+(batch.bestMultiplier||0);
+   if($('mahjongWin'))$('mahjongWin').textContent=String(batch.total);
+   if($('mahjongWinValue'))$('mahjongWinValue').textContent=money(batch.total);
+  }
  }catch(e){
   $('mahjongStatus').textContent='Spin gagal';
   $('mahjongResult').textContent=e.message||'Terjadi kesalahan.';
   window.dominoApp?.toast('Spin gagal: '+(e.message||'coba lagi'));
- }finally{
-  busy=false;updateControls();
- }
+ }finally{busy=false;updateControls();}
 }
 $('openMahjongCard')?.addEventListener('click',openGame);
 $('backMahjong')?.addEventListener('click',()=>{$('mahjongView').classList.add('hidden');$('homeView').classList.remove('hidden')});
