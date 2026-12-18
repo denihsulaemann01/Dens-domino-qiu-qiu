@@ -292,3 +292,25 @@ body.logged-in .account-line,body.logged-in .wallet-line{margin:5px 0 12px}
 .mahjong-controls #mahjongTurbo{grid-area:turbo;min-width:0;min-height:50px;position:relative;z-index:2}
 .mahjong-controls .btn{font-size:12px!important;padding:10px 8px!important}
 @media(max-width:560px){.mahjong-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important}.mahjong-controls .bet-control{padding:8px;margin-bottom:4px}.mahjong-controls .bet-stepper{gap:14px!important}.mahjong-controls .bet-stepper button{flex-basis:44px;width:44px!important;height:42px!important}.mahjong-controls .bet-stepper input{width:min(52vw,170px)!important;height:42px!important}}
+
+/* Premium carved Mahjong Ways-style symbol faces */
+.mahjong-cell{position:relative;overflow:hidden;background:linear-gradient(145deg,#fffef7 0%,#f7edcf 52%,#d6bd83 100%);border:1px solid #fff2c7;box-shadow:0 3px 0 #8e632b,0 5px 7px #160b08,inset 0 1px 2px #fff,inset 0 -3px 5px #b99b61;color:#a62920;padding:2px}
+.mahjong-cell:before{content:"";position:absolute;inset:3px;border:1px solid #c9a75e88;border-radius:4px;pointer-events:none}
+.mahjong-symbol{position:relative;z-index:1;width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1;text-shadow:0 1px 0 #fff;font-family:"Noto Sans CJK SC","Noto Sans",serif;font-weight:900}
+.mahjong-symbol.bamboo{color:#14733a;font-size:clamp(17px,4.5vw,29px);gap:0}
+.mahjong-symbol.bamboo .bamboo-mark{font-size:clamp(17px,4vw,27px);filter:drop-shadow(0 1px 1px #8c6b35)}
+.mahjong-symbol.bamboo b{font-size:.55em;color:#b32b20}
+.mahjong-symbol.circle{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center;padding:15%;gap:2px}
+.mahjong-symbol.circle i{width:72%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff 0 8%,#e7c45d 15%,#b72c24 52%,#651c18 100%);border:1px solid #8b5b25;box-shadow:0 1px 2px #55351c}
+.mahjong-symbol.circle i:nth-child(2n){background:radial-gradient(circle at 32% 25%,#fff 0 8%,#d8f2d2 15%,#19854a 55%,#10502d 100%)}
+.mahjong-symbol.character{color:#bd2b20;font-size:clamp(19px,5vw,32px);gap:1px}
+.mahjong-symbol.character small{font-size:.48em;color:#bd2b20}
+.mahjong-symbol.wind,.mahjong-symbol.dragon{font-size:clamp(27px,7vw,43px);color:#b72720}
+.mahjong-cell.wild{background:linear-gradient(145deg,#fff1a0,#e9a82d 58%,#a85a14);border-color:#ffe69a;box-shadow:0 3px 0 #78400d,0 5px 8px #160b08,inset 0 0 10px #fff7b4}
+.mahjong-symbol.wild{color:#8b3c08;font-size:clamp(25px,7vw,42px)}
+.mahjong-symbol.wild small,.mahjong-symbol.scatter small{font:900 7px Georgia,serif;letter-spacing:1px}
+.mahjong-cell.scatter{background:linear-gradient(145deg,#f7ddff,#b98ae0 58%,#693f9c);border-color:#f0cfff;box-shadow:0 3px 0 #45216b,0 5px 8px #160b08,inset 0 0 10px #fff}
+.mahjong-symbol.scatter{color:#702e9b;font-size:clamp(25px,7vw,42px)}
+.mahjong-symbol.flower,.mahjong-symbol.season{font-size:clamp(25px,7vw,42px);color:#bd332b}
+.mahjong-cell.reel-spinning .mahjong-symbol{filter:blur(.3px)}
+@media(max-width:560px){.mahjong-cell{padding:1px}.mahjong-cell:before{inset:2px}.mahjong-symbol.circle{padding:12%}.mahjong-symbol.bamboo{font-size:clamp(15px,4.2vw,24px)}}
