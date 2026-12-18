@@ -1,0 +1,7 @@
+.git/
+.github/
+.gitignore
+wrangler.jsonc
+README.md
+*.md
+*.sql
