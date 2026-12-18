@@ -277,3 +277,7 @@ body.logged-in .account-line,body.logged-in .wallet-line{margin:5px 0 12px}
 @keyframes wildShine{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.6);transform:scale(1.07)}}
 .free-spin-pop{animation:freeSpinPop .65s ease}
 @keyframes freeSpinPop{0%{transform:scale(1);color:#ffe6a4}45%{transform:scale(1.35);color:#fff6a5;text-shadow:0 0 15px #ffdc55}100%{transform:scale(1);color:#ffe6a4}}
+
+/* Mahjong custom bet selector */
+.bet-control{min-width:0}.bet-stepper{gap:5px!important}.bet-stepper input{width:clamp(74px,10vw,104px);min-width:0;height:32px;box-sizing:border-box;border:1px solid #8fc95a88;border-radius:8px;background:#102d20;color:#fff;text-align:center;font-size:14px;font-weight:800;padding:4px}.bet-stepper input::-webkit-inner-spin-button,.bet-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.bet-stepper input{-moz-appearance:textfield}.bet-options{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px!important}.bet-options button{width:auto!important;height:27px!important;padding:2px!important;font-size:9px!important;border-radius:6px!important}.bet-options button.selected{background:#d4a83e!important;color:#172414!important;border-color:#ffe18a!important;box-shadow:0 0 0 1px #ffe18a}
+@media(max-width:560px){.mahjong-controls{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr)}.bet-options button{font-size:8px!important}.bet-stepper input{width:65px;font-size:12px}}
