@@ -17,12 +17,18 @@ function paint(grid){
  lastGrid=grid;
 }
 function updateMultiplier(value){
- const m=Math.max(1,Number(value)||1);
+ const m=Number(value)||0;
+ const head=document.querySelector('.mahjong-multiplier-head');
+ const bar=document.querySelector('.mahjong-multipliers');
+ const visible=m>0;
+ if(head)head.style.display=visible?'flex':'none';
+ if(bar)bar.style.display=visible?'grid':'none';
+ if(!visible)return;
  const display=$('mahjongMultiplierValue');if(display)display.textContent='x'+m;
  document.querySelectorAll('.mahjong-multipliers [data-multiplier]').forEach(el=>{
   const tier=Number(el.dataset.multiplier);
   el.classList.toggle('reached',m>=tier);
-  el.classList.toggle('active',m>=tier && (Number(el.dataset.multiplier)===Math.min(5,[1,2,3,5].filter(x=>x<=m).pop()||1)));
+  el.classList.toggle('active',tier===m);
  });
 }
 function showBalance(n){$('mahjongBalance').textContent='Saldo: '+money(n)+' chip';if($('mahjongBalanceValue'))$('mahjongBalanceValue').textContent=money(n)}
@@ -41,7 +47,7 @@ function openGame(){
  if(!s?.user){window.dominoApp?.toast('Silakan login terlebih dahulu.');return}
  if(s.role!=='player'){window.dominoApp?.toast('Akun admin tidak dapat bermain.');return}
  $('homeView').classList.add('hidden');$('gameView').classList.add('hidden');$('mahjongView').classList.remove('hidden');
- showBalance(s.balance);updateControls();loadState();
+ showBalance(s.balance);updateMultiplier(0);updateControls();loadState();
 }
 async function loadState(){
  const s=app();if(!s?.client||!s.user)return;
@@ -75,7 +81,7 @@ async function spin(){
  if(freeSpins===0&&Number(s.balance)<bet){window.dominoApp?.toast('Chip tidak cukup.');return}
  busy=true;updateControls();
  $('mahjongStatus').textContent='Mengacak simbol...';
- updateMultiplier(1);$('mahjongResult').textContent='SEMOGA BERUNTUNG!';if($('mahjongWin'))$('mahjongWin').textContent='0.00';if($('mahjongWinValue'))$('mahjongWinValue').textContent='0.00';
+ updateMultiplier(0);$('mahjongResult').textContent='SEMOGA BERUNTUNG!';if($('mahjongWin'))$('mahjongWin').textContent='0.00';if($('mahjongWinValue'))$('mahjongWinValue').textContent='0.00';
  try{
   const {data,error}=await s.client.rpc('mahjong_spin',{p_bet:bet});
   if(error)throw error;
@@ -88,7 +94,7 @@ async function spin(){
   s.balance=Number(data.balance||0);
   const parts=[];
   if(data.cascade_count>0)parts.push(data.cascade_count+'x Tumble');
-  updateMultiplier(data.multiplier||1);if(data.multiplier>1)parts.push('Multiplier '+data.multiplier+'x');
+  if(data.payout>0&&data.multiplier>0){updateMultiplier(data.multiplier);parts.push('Multiplier x'+data.multiplier)}else{updateMultiplier(0)}
   $('mahjongResult').textContent=data.payout>0?'MENANG '+money(data.payout)+' CHIP'+(parts.length?' · '+parts.join(' · '):''):'BELUM MENANG'+(parts.length?' · '+parts.join(' · '):'');if($('mahjongWin'))$('mahjongWin').textContent=Number(data.payout||0).toFixed(2);if($('mahjongWinValue'))$('mahjongWinValue').textContent=money(data.payout||0);
   $('mahjongStatus').textContent=data.used_free_spin?'Free Spin digunakan':'Spin selesai';
   $('mahjongFreeSpins').textContent='Free Spin: '+freeSpins;
