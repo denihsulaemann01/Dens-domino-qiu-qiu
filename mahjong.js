@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const app=()=>window.dominoApp?.getState?.();
-let bet=100,busy=false,turbo=false,lastGrid=null,freeSpins=0;
+let bet=100,busy=false,turbo=false,lastGrid=null,freeSpins=0,freeSpinTotal=0,freeSpinSummary=false;
 const betOptions=[100,500,2000,5000,10000,100000,300000,500000];
 const symbols={"CHARACTER_1":"一萬","BAMBOO_1":"🎋一","CIRCLE_1":"●","CHARACTER_2":"二萬","BAMBOO_2":"🎋二","CIRCLE_2":"●●","CHARACTER_3":"三萬","BAMBOO_3":"🎋三","CIRCLE_3":"●●●","CHARACTER_4":"四萬","BAMBOO_4":"🎋四","CIRCLE_4":"●●●●","CHARACTER_5":"五萬","BAMBOO_5":"🎋五","CIRCLE_5":"●●●●●","CHARACTER_6":"六萬","BAMBOO_6":"🎋六","CIRCLE_6":"●●●●●●","CHARACTER_7":"七萬","BAMBOO_7":"🎋七","CIRCLE_7":"●●●●●●●","CHARACTER_8":"八萬","BAMBOO_8":"🎋八","CIRCLE_8":"●●●●●●●●","CHARACTER_9":"九萬","BAMBOO_9":"🎋九","CIRCLE_9":"●●●●●●●●●","WIND_EAST":"東","WIND_SOUTH":"南","WIND_WEST":"西","WIND_NORTH":"北","DRAGON_RED":"中","DRAGON_GREEN":"發","DRAGON_WHITE":"白","FLOWER_PLUM":"🌸","FLOWER_ORCHID":"蘭","FLOWER_CHRYSANTHEMUM":"菊","FLOWER_BAMBOO":"竹","SEASON_SPRING":"春","SEASON_SUMMER":"夏","SEASON_AUTUMN":"秋","SEASON_WINTER":"冬","WILD":"⭐","SCATTER":"🌺"};
 const money=n=>Number(n||0).toLocaleString('id-ID');
@@ -62,7 +62,7 @@ function updateMultiplier(value){
   el.classList.toggle('active',m>0&&tier===m);
  });
 }
-async function animateWin(payout,multiplier,previousFreeSpins,nextFreeSpins){
+async function animateWin(payout,multiplier,previousFreeSpins,nextFreeSpins,displayAmount){
  const grid=$('mahjongGrid');
  if(grid){
   grid.classList.add('celebrating');
@@ -81,7 +81,7 @@ async function animateWin(payout,multiplier,previousFreeSpins,nextFreeSpins){
  document.querySelectorAll('.mahjong-multipliers [data-multiplier]').forEach(el=>el.classList.remove('rolling'));
  updateMultiplier(Number(payout)>0?multiplier:0);
  const winEl=$('mahjongWin'),winValue=$('mahjongWinValue');
- const target=Number(payout)||0;
+ const target=Number(displayAmount??payout)||0;
  if(target>0){
   const duration=turbo?350:850,start=performance.now();
   await new Promise(resolve=>{
@@ -118,7 +118,7 @@ function updateControls(){
   $('mahjongSpin').textContent=busy?'MEMUTAR...':freeSpins>0?'FREE SPIN':'SPIN';
  }
  if($('mahjongTurbo'))$('mahjongTurbo').textContent='TURBO: '+(turbo?'ON':'OFF');
- if($('mahjongFreeSpins'))$('mahjongFreeSpins').textContent='Free Spin: '+freeSpins;
+ if($('mahjongFreeSpins'))$('mahjongFreeSpins').textContent=freeSpinSummary?'FREE SPIN SELESAI · TOTAL WIN: '+money(freeSpinTotal):'Free Spin: '+freeSpins+(freeSpins>0?' · Total Win: '+money(freeSpinTotal):'');
 }
 function paintIdleGrid(){
  const pool=Object.keys(symbols).filter(sym=>sym!=='WILD'&&sym!=='SCATTER');
@@ -166,15 +166,13 @@ async function spin(){
  const s=app();
  if(busy||!s?.user||!s.client)return;
  if(freeSpins===0&&Number(s.balance)<bet){window.dominoApp?.toast('Chip tidak cukup.');return}
- busy=true;updateControls();
+ busy=true;freeSpinSummary=false;if(freeSpins===0)freeSpinTotal=0;updateControls();
  const batch={spins:0,wins:0,losses:0,total:0,bestMultiplier:0,usedFree:false};
  try{
   do{
    $('mahjongStatus').textContent=freeSpins>0?'Free Spin otomatis berjalan...':'Mengacak simbol...';
    updateMultiplier(0);
    $('mahjongResult').textContent=freeSpins>0?'FREE SPIN BERJALAN':'SEMOGA BERUNTUNG!';
-   if($('mahjongWin'))$('mahjongWin').textContent='0.00';
-   if($('mahjongWinValue'))$('mahjongWinValue').textContent='0.00';
    const {data,error}=await s.client.rpc('mahjong_spin',{p_bet:bet});
    if(error)throw error;
    if(!data?.success)throw new Error('Hasil spin tidak valid.');
@@ -184,7 +182,7 @@ async function spin(){
    freeSpins=Number(data.free_spins||0);
    const payout=Number(data.payout)||0,multiplier=Number(data.multiplier)||0;
    if(data.used_free_spin){
-    batch.spins++;batch.total+=payout;
+    batch.spins++;batch.total+=payout;freeSpinTotal+=payout;
     if(payout>0)batch.wins++;else batch.losses++;
     batch.bestMultiplier=Math.max(batch.bestMultiplier,multiplier);
     batch.usedFree=true;
@@ -193,10 +191,9 @@ async function spin(){
    const parts=[];
    if(data.cascade_count>0)parts.push(data.cascade_count+'x Tumble');
    if(payout>0&&multiplier>0)parts.push('Multiplier x'+multiplier);
-   await animateWin(payout,multiplier,previousFreeSpins,freeSpins);
+   await animateWin(payout,multiplier,previousFreeSpins,freeSpins,data.used_free_spin?freeSpinTotal:payout);
    $('mahjongResult').textContent=payout>0?'MENANG '+money(payout)+' CHIP'+(parts.length?' · '+parts.join(' · '):''):'BELUM MENANG'+(parts.length?' · '+parts.join(' · '):'');
    $('mahjongStatus').textContent=data.used_free_spin?'Free Spin digunakan':'Spin selesai';
-   $('mahjongFreeSpins').textContent='Free Spin: '+freeSpins;
    updateControls();
    if(freeSpins>0){$('mahjongStatus').textContent='Free Spin otomatis: tersisa '+freeSpins;await delay(turbo?180:500);}
   }while(freeSpins>0);
@@ -206,8 +203,10 @@ async function spin(){
    const outcome=batch.wins>batch.losses?'LEBIH BANYAK MENANG':batch.wins<batch.losses?'LEBIH BANYAK KALAH':'HASIL SEIMBANG';
    $('mahjongResult').textContent='TOTAL HADIAH FREE SPIN: '+money(batch.total)+' CHIP';
    $('mahjongStatus').textContent='Selesai · '+batch.spins+' putaran · '+batch.wins+' menang / '+batch.losses+' kalah · '+outcome+' · Pengali tertinggi x'+(batch.bestMultiplier||0);
-   if($('mahjongWin'))$('mahjongWin').textContent=String(batch.total);
+   freeSpinSummary=true;
+   if($('mahjongWin'))$('mahjongWin').textContent=money(batch.total);
    if($('mahjongWinValue'))$('mahjongWinValue').textContent=money(batch.total);
+   if($('mahjongFreeSpins'))$('mahjongFreeSpins').textContent='FREE SPIN SELESAI · TOTAL WIN: '+money(batch.total);
   }
  }catch(e){
   $('mahjongStatus').textContent='Spin gagal';
