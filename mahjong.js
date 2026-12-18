@@ -94,7 +94,7 @@ async function spin(){
   s.balance=Number(data.balance||0);
   const parts=[];
   if(data.cascade_count>0)parts.push(data.cascade_count+'x Tumble');
-  if(Number(data.cascade_count)>0&&Number(data.multiplier)>0){updateMultiplier(data.multiplier);parts.push('Multiplier x'+data.multiplier)}else{updateMultiplier(0)}
+  if(Number(data.payout)>0&&Number(data.multiplier)>0){updateMultiplier(data.multiplier);parts.push('Multiplier x'+data.multiplier)}else{updateMultiplier(0)}
   $('mahjongResult').textContent=data.payout>0?'MENANG '+money(data.payout)+' CHIP'+(parts.length?' · '+parts.join(' · '):''):'BELUM MENANG'+(parts.length?' · '+parts.join(' · '):'');if($('mahjongWin'))$('mahjongWin').textContent=Number(data.payout||0).toFixed(2);if($('mahjongWinValue'))$('mahjongWinValue').textContent=money(data.payout||0);
   $('mahjongStatus').textContent=data.used_free_spin?'Free Spin digunakan':'Spin selesai';
   $('mahjongFreeSpins').textContent='Free Spin: '+freeSpins;
