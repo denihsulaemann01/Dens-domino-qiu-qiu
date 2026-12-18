@@ -9,7 +9,7 @@ const tileImages={
  "CIRCLE_1":"circle_1.png","CIRCLE_2":"circle_2.png","CIRCLE_3":"circle_3.png","CIRCLE_4":"circle_4.png","CIRCLE_5":"circle_5.png",
  "DRAGON_GREEN":"dragon_green.png","DRAGON_RED":"dragon_red.png",
  "WIND_EAST":"wind_east.png","WIND_SOUTH":"wind_south.png","WIND_WEST":"wind_west.png","WIND_NORTH":"wind_north.png",
- "FLOWER_PLUM":"flower_plum.png","FLOWER_CHRYSANTHEMUM":"flower_chrysanthemum.png","FLOWER_ORCHID":"flower_peony.png",
+ "FLOWER_PLUM":"flower_plum.png","FLOWER_CHRYSANTHEMUM":"flower_chrysanthemum.png",
  "SEASON_SPRING":"season_spring.png","SEASON_SUMMER":"season_summer.png","SEASON_AUTUMN":"season_autumn.png","SEASON_WINTER":"season_winter.png",
  "WILD":"wild.png","SCATTER":"scatter.png"
 };
