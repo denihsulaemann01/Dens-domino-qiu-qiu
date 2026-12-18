@@ -257,6 +257,7 @@ body.logged-in .account-line,body.logged-in .wallet-line{margin:5px 0 12px}
 .mahjong-cell[title^="DRAGON_"]{color:#a52a2a;font-size:clamp(26px,7vw,40px)}
 .mahjong-cell[title^="WIND_"],.mahjong-cell[title^="SEASON_"],.mahjong-cell[title^="FLOWER_"]{color:#276b43;font-size:clamp(24px,6.5vw,38px)}
 
-/* Five reels x five rows; multiplier appears only after a win */
-.mahjong-multiplier-head,.mahjong-multipliers{display:none}
+/* Five reels x five rows; multiplier tiers stay visible but inactive until a win */
+.mahjong-multiplier-head,.mahjong-multipliers{display:flex}
+.mahjong-multipliers{display:grid}
 .mahjong-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
