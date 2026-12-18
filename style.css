@@ -261,3 +261,19 @@ body.logged-in .account-line,body.logged-in .wallet-line{margin:5px 0 12px}
 .mahjong-multiplier-head,.mahjong-multipliers{display:flex}
 .mahjong-multipliers{display:grid}
 .mahjong-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+
+
+/* Mahjong win celebration effects */
+.mahjong-multiplier-head,.mahjong-multipliers{display:flex}
+.mahjong-multipliers{display:grid}
+.mahjong-multipliers span{opacity:.48;filter:saturate(.55);transition:color .2s,opacity .2s,transform .2s,filter .2s,background .2s}
+.mahjong-multipliers span.reached{opacity:1;filter:saturate(1.25);color:#fff0a2}
+.mahjong-multipliers span.active{opacity:1;filter:brightness(1.3);animation:multiplierHit .65s ease-in-out infinite alternate}
+.mahjong-multipliers span.rolling{opacity:1;color:#fff8b0;background:#ffe08a55;border-radius:6px;transform:scale(1.14);text-shadow:0 0 15px #fff5a6}
+@keyframes multiplierHit{from{transform:scale(1);text-shadow:0 0 5px #fff0a0}to{transform:scale(1.12);text-shadow:0 0 18px #fff4a0}}
+.mahjong-grid.celebrating .mahjong-cell{animation:tileCelebrate .65s ease-in-out var(--win-delay,0ms) 2 alternate;box-shadow:0 0 12px #ffe16b,0 0 24px #ffb52e,inset 0 0 8px #fff4a8}
+.mahjong-grid.celebrating .mahjong-cell.wild,.mahjong-cell.wild-glow{animation:wildShine .45s ease-in-out infinite alternate;box-shadow:0 0 12px #fff0a0,0 0 25px #ffbd36}
+@keyframes tileCelebrate{from{transform:translateY(0) scale(1);filter:brightness(1)}to{transform:translateY(-4px) scale(1.035);filter:brightness(1.35)}}
+@keyframes wildShine{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.6);transform:scale(1.07)}}
+.free-spin-pop{animation:freeSpinPop .65s ease}
+@keyframes freeSpinPop{0%{transform:scale(1);color:#ffe6a4}45%{transform:scale(1.35);color:#fff6a5;text-shadow:0 0 15px #ffdc55}100%{transform:scale(1);color:#ffe6a4}}
