@@ -166,7 +166,7 @@ async function spin(){
  const s=app();
  if(busy||!s?.user||!s.client)return;
  if(freeSpins===0&&Number(s.balance)<bet){window.dominoApp?.toast('Chip tidak cukup.');return}
- busy=true;freeSpinSummary=false;if(freeSpins===0)freeSpinTotal=0;updateControls();
+ busy=true;freeSpinSummary=false;if(freeSpins===0){freeSpinTotal=0;if($('mahjongWin'))$('mahjongWin').textContent='0.00';if($('mahjongWinValue'))$('mahjongWinValue').textContent='0.00';}updateControls();
  const batch={spins:0,wins:0,losses:0,total:0,bestMultiplier:0,usedFree:false};
  try{
   do{
