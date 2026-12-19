@@ -29,8 +29,9 @@ function update(){
  $('legendaFreeSpins').textContent='FREE SPIN: '+freeSpins;
  $('legendaRelicText').textContent=relicProgress+'/10 PUSAKA';
  $('legendaRelicFill').style.width=Math.min(100,relicProgress*10)+'%';
- $('legendaBetMinus').disabled=busy;
- $('legendaBetPlus').disabled=busy;
+ $('legendaBetMinus').disabled=busy||bet<=bets[0];
+ $('legendaBetPlus').disabled=busy||bet>=bets[bets.length-1];
+ $('legendaSpin').disabled=busy||(freeSpins===0&&Number(app()?.balance||0)<bet);
 }
 async function animate(grid){
  const el=$('legendaGrid');
@@ -88,12 +89,27 @@ async function spin(){
   window.dominoApp?.toast('Legenda Nusantara: '+(e.message||'coba lagi'));
  }finally{busy=false;update()}
 }
-$('openLegendaCard')?.addEventListener('click',open);
-$('backLegenda')?.addEventListener('click',()=>{$('legendaView').classList.add('hidden');$('homeView').classList.remove('hidden')});
-$('legendaSpin')?.addEventListener('click',spin);
-$('legendaBetMinus')?.addEventListener('click',()=>{if(!busy){bet=bets.filter(x=>x<bet).at(-1)||bets[0];update()}});
-$('legendaBetPlus')?.addEventListener('click',()=>{if(!busy){bet=bets.find(x=>x>bet)||bets[bets.length-1];update()}});
-$('legendaBetInput')?.addEventListener('change',e=>{const n=Number(e.target.value);bet=Math.min(500000,Math.max(100,Number.isFinite(n)?Math.floor(n):100));update()});
-$('legendaTurbo')?.addEventListener('click',()=>{turbo=!turbo;update()});
+// Event delegation: memastikan kontrol tetap aktif walau tampilan game dirender ulang.
+document.addEventListener('click',e=>{
+ const target=e.target.closest('#openLegendaCard,#backLegenda,#legendaSpin,#legendaBetMinus,#legendaBetPlus,#legendaTurbo');
+ if(!target)return;
+ if(target.id==='openLegendaCard'){e.preventDefault();open();return}
+ if(target.id==='backLegenda'){$('legendaView').classList.add('hidden');$('homeView').classList.remove('hidden');return}
+ if(target.id==='legendaSpin'){e.preventDefault();if(!busy)spin();return}
+ if(target.id==='legendaBetMinus'){e.preventDefault();if(!busy){bet=bets.filter(x=>x<bet).at(-1)||bets[0];update()}return}
+ if(target.id==='legendaBetPlus'){e.preventDefault();if(!busy){bet=bets.find(x=>x>bet)||bets[bets.length-1];update()}return}
+ if(target.id==='legendaTurbo'){e.preventDefault();turbo=!turbo;update()}
+},true);
+$('legendaBetInput')?.addEventListener('input',e=>{
+ const raw=String(e.target.value||'').replace(/[^0-9]/g,'');
+ if(raw==='')return;
+ bet=Math.min(500000,Math.max(100,Math.floor(Number(raw))));
+ $('legendaBet').textContent=money(bet);
+});
+$('legendaBetInput')?.addEventListener('change',e=>{
+ const n=Number(e.target.value);
+ bet=Math.min(500000,Math.max(100,Number.isFinite(n)?Math.floor(n):100));
+ update();
+});
 renderGrid(randomGrid());update();
 })();
