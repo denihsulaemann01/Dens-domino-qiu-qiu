@@ -519,3 +519,10 @@ footer{color:#9d88b0;padding-top:28px}
  100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0) brightness(1)}
 }
 @media(prefers-reduced-motion:reduce){.legenda-symbol.reel-stop,.legenda-hit{animation:none!important}}
+
+
+/* Legenda: gerakan gulungan aktif yang berkesinambungan */
+.legenda-symbol.reel-spinning{animation:legendaReelFlow .24s linear infinite;will-change:transform,filter;}
+@keyframes legendaReelFlow{0%{transform:translateY(-8px);filter:blur(1.5px) brightness(1.12);opacity:.82}50%{transform:translateY(5px);filter:blur(2.2px) brightness(1.18);opacity:.94}100%{transform:translateY(-8px);filter:blur(1.5px) brightness(1.12);opacity:.82}}
+.legenda-symbol.reel-stop{animation:legendaReelStop .42s cubic-bezier(.16,.78,.25,1) both!important}
+@media(prefers-reduced-motion:reduce){.legenda-symbol.reel-spinning,.legenda-symbol.reel-stop{animation:none!important}}
