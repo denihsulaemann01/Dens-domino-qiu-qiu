@@ -21,16 +21,16 @@ function renderGrid(grid){
 }
 function randomGrid(){const keys=Object.keys(symbols);return Array.from({length:5},()=>Array.from({length:3},()=>keys[Math.floor(Math.random()*keys.length)]))}
 function update(){
- $('legendaBet').textContent=money(bet);
- $('legendaBetInput').value=bet;
- $('legendaSpin').disabled=busy;
- $('legendaSpin').textContent=busy?'BERPUTAR...':freeSpins>0?'LANJUT FREE SPIN':'PUTAR';
- $('legendaTurbo').textContent='TURBO: '+(turbo?'ON':'OFF');
- $('legendaFreeSpins').textContent='FREE SPIN: '+freeSpins;
- $('legendaRelicText').textContent=relicProgress+'/10 PUSAKA';
- $('legendaRelicFill').style.width=Math.min(100,relicProgress*10)+'%';
- $('legendaBetMinus').disabled=busy||bet<=bets[0];
- $('legendaBetPlus').disabled=busy||bet>=bets[bets.length-1];
+ if($('legendaBet'))$('legendaBet').textContent=money(bet);
+ if($('legendaBetInput'))$('legendaBetInput').value=bet;
+ if($('legendaSpin'))$('legendaSpin').disabled=busy;
+ if($('legendaSpin'))$('legendaSpin').textContent=busy?'BERPUTAR...':freeSpins>0?'LANJUT FREE SPIN':'PUTAR';
+ if($('legendaTurbo'))$('legendaTurbo').textContent='TURBO: '+(turbo?'ON':'OFF');
+ if($('legendaFreeSpins'))$('legendaFreeSpins').textContent='FREE SPIN: '+freeSpins;
+ if($('legendaRelicText'))$('legendaRelicText').textContent=relicProgress+'/10 PUSAKA';
+ if($('legendaRelicFill'))$('legendaRelicFill').style.width=Math.min(100,relicProgress*10)+'%';
+ if($('legendaBetMinus'))$('legendaBetMinus').disabled=busy||bet<=bets[0];
+ if($('legendaBetPlus'))$('legendaBetPlus').disabled=busy||bet>=bets[bets.length-1];
  $('legendaSpin').disabled=busy||(freeSpins===0&&Number(app()?.balance||0)<bet);
 }
 async function animate(grid){
