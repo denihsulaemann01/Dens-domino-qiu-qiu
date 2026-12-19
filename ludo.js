@@ -12,7 +12,7 @@ async function loadInvites(){if(!user)return;const {data,error}=await client.rpc
 function subscribeRoom(){if(roomChannel)client.removeChannel(roomChannel);roomChannel=client.channel('ludo-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'ludo_players',filter:'room_id=eq.'+roomId},refreshRoom).on('postgres_changes',{event:'UPDATE',schema:'public',table:'ludo_rooms',filter:'id=eq.'+roomId},refreshRoom).subscribe()}
 
 const LB_COLORS=['red','green','blue','yellow'];
-const LB_PATH=(()=>{const a=[];for(let c=1;c<=13;c++)a.push([1,c]);for(let r=2;r<=13;r++)a.push([r,13]);for(let c=12;c>=0;c--)a.push([13,c]);for(let r=12;r>=2;r--)a.push([r,0]);for(let c=1;c<=0;c++)a.push([1,c]);return a.slice(0,52)})();
+const LB_PATH=(()=>{const a=[];for(let c=0;c<=13;c++)a.push([0,c]);for(let r=1;r<=13;r++)a.push([r,13]);for(let c=12;c>=0;c--)a.push([13,c]);for(let r=12;r>=1;r--)a.push([r,0]);return a})();
 const LB_BASES=[[[2,2],[2,4],[4,2],[4,4]],[[2,10],[2,12],[4,10],[4,12]],[[10,2],[10,4],[12,2],[12,4]],[[10,10],[10,12],[12,10],[12,12]]];
 const LB_LANES=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[1,7],[2,7],[3,7],[4,7],[5,7]],[[7,13],[7,12],[7,11],[7,10],[7,9]],[[13,7],[12,7],[11,7],[10,7],[9,7]]];
 function renderBoard(room){
