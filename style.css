@@ -656,3 +656,44 @@ footer{margin-top:auto}
 
 .topbar #accountPanel{order:1;flex:1;min-width:0}.topbar .connection{order:2}.topbar .menu-toggle{order:3}
 @media(max-width:760px){.topbar #accountPanel{flex:1}.topbar .connection{margin-left:auto}.topbar .menu-toggle{flex:0 0 36px}}
+
+
+/* ===== VEXALORA dashboard layout refinement ===== */
+.topbar #accountPanel{order:1;flex:1;min-width:0;display:flex;align-items:center;gap:15px}
+.topbar .connection{order:2}
+.topbar .menu-toggle{order:3}
+body.logged-in .hero{margin:18px auto 24px;padding:22px 25px 24px}
+body.logged-in .hero:before{height:245px}
+body.logged-in .hero .hero-kicker{display:inline-flex}
+body.logged-in .hero h1{display:block;max-width:58%;font-size:clamp(34px,4.5vw,58px);margin:15px 0 8px}
+body.logged-in .hero>p{display:block;max-width:55%;margin:0 0 12px;font-size:12px}
+body.logged-in .hero .hero-art{display:flex}
+body.logged-in .game-picker{margin-top:22px}
+.topbar #accountPanel .account-line{display:grid;gap:3px;min-width:74px;margin:0;padding:0 12px 0 0;border-right:1px solid #cda3ec35}
+.topbar #accountPanel .wallet-line{display:grid;gap:3px;margin:0;padding:0 12px 0 0;border-right:1px solid #cda3ec35}
+.topbar #accountPanel .level-panel{min-width:120px;flex:1;margin:0;padding:0;border:0;background:transparent}
+.topbar #accountPanel .level-panel-top{margin-bottom:5px}
+.topbar #accountPanel .level-panel-top strong{font-size:12px}
+.topbar #accountPanel .level-panel-top span,.topbar #accountPanel .level-panel small{font-size:9px}
+.topbar #accountPanel .level-progress{height:7px}
+@media(max-width:760px){
+ .app-shell{padding:8px 9px 82px}
+ .topbar{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-radius:17px}
+ .topbar #accountPanel{order:1;flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:3px 2px 9px}
+ .topbar #accountPanel .account-line,.topbar #accountPanel .wallet-line{min-width:0;padding:0 8px 0 0;border-right:1px solid #cda3ec35}
+ .topbar #accountPanel .account-line span,.topbar #accountPanel .wallet-line span{font-size:9px}
+ .topbar #accountPanel .account-line strong{font-size:13px}
+ .topbar #accountPanel .wallet-line strong{font-size:16px}
+ .topbar #accountPanel .level-panel{grid-column:1/-1;min-width:0;padding-top:8px;border-top:1px solid #cda3ec35}
+ .topbar #accountPanel .level-panel-top strong{font-size:12px}
+ .topbar #accountPanel .level-panel-top span,.topbar #accountPanel .level-panel small{font-size:9px}
+ .topbar .connection{order:2;margin-left:0}
+ .topbar .menu-toggle{order:3;margin-left:auto}
+ body.logged-in .hero{margin:12px auto 18px;padding:17px 14px 16px}
+ body.logged-in .hero:before{height:205px;border-radius:18px}
+ body.logged-in .hero .hero-kicker{max-width:64%;font-size:7px;letter-spacing:1px;padding:6px 8px}
+ body.logged-in .hero h1{max-width:66%;font-size:clamp(28px,7vw,40px);margin:13px 0 7px}
+ body.logged-in .hero>p{max-width:64%;font-size:10px;line-height:1.5;margin-bottom:8px}
+ body.logged-in .hero-art{right:0;top:25px;width:39%;height:130px;transform:scale(.78);transform-origin:top right}
+ body.logged-in .game-picker{margin-top:15px}
+}
