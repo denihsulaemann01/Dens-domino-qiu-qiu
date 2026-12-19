@@ -697,3 +697,29 @@ body.logged-in .game-picker{margin-top:22px}
  body.logged-in .hero-art{right:0;top:25px;width:39%;height:130px;transform:scale(.78);transform-origin:top right}
  body.logged-in .game-picker{margin-top:15px}
 }
+
+
+/* Mobile navigation: fixed, tappable bottom dock */
+@media(max-width:760px){
+ .app-shell{padding-bottom:104px!important}
+ .side-rail{
+   position:fixed!important;z-index:1000!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+   transform:none!important;width:100%!important;min-height:74px!important;height:auto!important;
+   margin:0!important;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;
+   display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-around!important;gap:3px!important;
+   border:1px solid #a875c755!important;border-bottom:0!important;border-radius:20px 20px 0 0!important;
+   background:linear-gradient(180deg,#21112ff5,#10091dfc)!important;box-shadow:0 -10px 35px #0008!important;
+   backdrop-filter:blur(18px)!important;pointer-events:auto!important
+ }
+ .side-rail .rail-link{position:relative;z-index:1;flex:1 1 0;width:auto!important;min-width:0;min-height:58px!important;padding:5px 2px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;pointer-events:auto!important;touch-action:manipulation}
+ .side-rail .rail-link span{font-size:19px!important}
+ .side-rail .rail-link small{font-size:8px!important;letter-spacing:0!important;white-space:nowrap}
+ .side-rail .rail-link.active{background:linear-gradient(145deg,#ffd86a,#d99025)!important;color:#28152e!important;border-color:#ffe5a0!important}
+ .side-rail .rail-link.active span{color:#28152e!important}
+ .topbar .menu-toggle{display:none!important}
+ .quick-menu{position:fixed!important;z-index:1100!important;left:12px!important;right:12px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;top:auto!important;max-height:70vh;overflow:auto}
+}
+@media(max-width:390px){
+ .side-rail{padding-left:4px!important;padding-right:4px!important}
+ .side-rail .rail-link small{font-size:7px!important}
+}
