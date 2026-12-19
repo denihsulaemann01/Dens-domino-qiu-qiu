@@ -27,15 +27,14 @@ function update(){
  if($('legendaSpin'))$('legendaSpin').textContent=busy?'BERPUTAR...':freeSpins>0?'LANJUT FREE SPIN':'PUTAR';
  if($('legendaTurbo'))$('legendaTurbo').textContent='TURBO: '+(turbo?'ON':'OFF');
  if($('legendaFreeSpins'))$('legendaFreeSpins').textContent='FREE SPIN: '+freeSpins;
- if($('legendaRelicText'))$('legendaRelicText').textContent=relicProgress+'/10 PUSAKA';
- if($('legendaRelicFill'))$('legendaRelicFill').style.width=Math.min(100,relicProgress*10)+'%';
+ if($('legendaRelicText'))$('legendaRelicText').textContent=relicProgress+'/30 PUSAKA';
+ if($('legendaRelicFill'))$('legendaRelicFill').style.width=Math.min(100,relicProgress/30*100)+'%';
  if($('legendaBetMinus'))$('legendaBetMinus').disabled=busy||bet<=bets[0];
  if($('legendaBetPlus'))$('legendaBetPlus').disabled=busy||bet>=bets[bets.length-1];
- $('legendaSpin').disabled=busy||(freeSpins===0&&Number(app()?.balance||0)<bet);
+ if($('legendaSpin'))$('legendaSpin').disabled=busy||(freeSpins===0&&Number(app()?.balance||0)<bet);
 }
 async function animate(grid){
  const el=$('legendaGrid');if(!el)return;
- // Putaran dibuat bertahap: cepat di awal, lalu melambat secara halus.
  const frames=turbo?5:11;
  for(let i=0;i<frames;i++){
   renderGrid(randomGrid());
@@ -90,8 +89,8 @@ async function spin(){
    $('legendaBalanceValue').textContent=money(data.balance);
    $('legendaLastBet').textContent=money(data.bet);
    $('legendaFreeSpins').textContent='FREE SPIN: '+freeSpins;
-   $('legendaRelicText').textContent=relicProgress+'/10 PUSAKA';
-   $('legendaRelicFill').style.width=Math.min(100,relicProgress*10)+'%';
+   $('legendaRelicText').textContent=relicProgress+'/30 PUSAKA';
+   $('legendaRelicFill').style.width=Math.min(100,relicProgress/30*100)+'%';
    if(freeSpins>0){await delay(turbo?150:550)}
   }while(freeSpins>0);
   await window.dominoApp.refreshAccount();
@@ -106,7 +105,6 @@ async function spin(){
   window.dominoApp?.toast('Legenda Nusantara: '+(e.message||'coba lagi'));
  }finally{busy=false;update()}
 }
-// Event delegation: memastikan kontrol tetap aktif walau tampilan game dirender ulang.
 document.addEventListener('click',e=>{
  const target=e.target.closest('#openLegendaCard,#backLegenda,#legendaSpin,#legendaBetMinus,#legendaBetPlus,#legendaTurbo');
  if(!target)return;
@@ -121,7 +119,7 @@ $('legendaBetInput')?.addEventListener('input',e=>{
  const raw=String(e.target.value||'').replace(/[^0-9]/g,'');
  if(raw==='')return;
  bet=Math.min(500000,Math.max(100,Math.floor(Number(raw))));
- $('legendaBet').textContent=money(bet);
+ if($('legendaBet'))$('legendaBet').textContent=money(bet);
 });
 $('legendaBetInput')?.addEventListener('change',e=>{
  const n=Number(e.target.value);
