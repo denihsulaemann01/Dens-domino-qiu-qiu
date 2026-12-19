@@ -444,3 +444,9 @@ footer{color:#9d88b0;padding-top:28px}
  .auth-card{padding:18px 14px}
  .game-card-title{font-size:10px}
 }
+
+/* LUDO VEXALORA dashboard card */
+.ludo-card .game-card-art{background:radial-gradient(ellipse at 50% 55%,#d7ad6055,transparent 62%),linear-gradient(135deg,#49305d,#1a1028)}
+.ludo-dice{font-size:clamp(48px,7vw,76px);filter:drop-shadow(0 12px 12px #0008);transform:rotate(-8deg)}
+.ludo-orbit{position:absolute;right:18%;top:15%;color:#f4d17e;font-size:24px}
+.game-coming{display:inline-flex;align-self:center;margin-top:9px;padding:5px 9px;border:1px solid #d8b56b66;border-radius:20px;color:#e8c879;font-size:8px;font-weight:900;letter-spacing:1px}
