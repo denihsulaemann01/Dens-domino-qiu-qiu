@@ -384,7 +384,7 @@ $("railMenuButton")?.addEventListener("click",()=> $("menuToggle")?.click());
  document.addEventListener("click",e=>{const b=e.target.closest("[data-menu-page]");if(!b)return;options.classList.add("hidden");menu.classList.remove("hidden");menu.querySelectorAll(".menu-page").forEach(p=>p.classList.add("hidden"));$("menuPage-"+b.dataset.menuPage)?.classList.remove("hidden")});
  menu?.querySelectorAll(".menu-back").forEach(b=>b.addEventListener("click",showMenuOptions));
  toggle?.addEventListener("click",()=>{const opening=menu.classList.contains("hidden");menu.classList.toggle("hidden");if(opening)showMenuOptions()});
- document.addEventListener("click",e=>{if(menu&&!menu.contains(e.target)&&e.target!==toggle)menu.classList.add("hidden")});
+ document.addEventListener("click",e=>{const menuTrigger=e.target.closest("[data-menu-page],#railMenuButton");if(menu&&!menu.contains(e.target)&&e.target!==toggle&&!menuTrigger)menu.classList.add("hidden")});
  const reqEl=$("friendRequests"),friendsEl=$("friendsList"),inviteEl=$("roomInviteList"),pendingEl=$("pendingInvites");
  const chatPanel=document.querySelector(".chat-panel");
  let tableInvitePanel=document.getElementById("tableInvitePanel");
