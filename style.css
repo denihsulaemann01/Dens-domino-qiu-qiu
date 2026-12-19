@@ -450,3 +450,62 @@ footer{color:#9d88b0;padding-top:28px}
 .ludo-dice{font-size:clamp(48px,7vw,76px);filter:drop-shadow(0 12px 12px #0008);transform:rotate(-8deg)}
 .ludo-orbit{position:absolute;right:18%;top:15%;color:#f4d17e;font-size:24px}
 .game-coming{display:inline-flex;align-self:center;margin-top:9px;padding:5px 9px;border:1px solid #d8b56b66;border-radius:20px;color:#e8c879;font-size:8px;font-weight:900;letter-spacing:1px}
+
+
+/* LEGENDA NUSANTARA — original VEXALORA slot */
+.legenda-card .game-card-art{background:radial-gradient(ellipse at 50% 58%,#e3b64b88,transparent 62%),linear-gradient(135deg,#58331f,#1b1029)}
+.legenda-card-art{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(35px,6vw,58px);filter:drop-shadow(0 8px 12px #0008)}
+.legenda-card-art b{font-size:24px;color:#ffe49a}
+.legenda-view{max-width:850px;margin:24px auto 40px;color:#fff1ce}
+.legenda-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin-bottom:14px}
+.legenda-head>div:nth-child(2){display:grid;text-align:center;gap:3px}
+.legenda-head small{font-size:9px;letter-spacing:2px;color:#d8b66d}
+.legenda-head strong{font-size:clamp(14px,3vw,21px);letter-spacing:1.5px;color:#ffe4a0}
+.legenda-wallet{font-size:11px;color:#f3d48c;text-align:right}
+.legenda-machine{position:relative;overflow:hidden;padding:clamp(12px,3vw,24px);border:1px solid #c99848;border-radius:23px;background:radial-gradient(ellipse at 50% 0%,#754c27 0%,#321b35 38%,#100b1b 82%);box-shadow:0 20px 60px #0009,inset 0 0 35px #f6c65b12}
+.legenda-machine:before{content:"";position:absolute;inset:7px;border:1px solid #e4bc6b55;border-radius:17px;pointer-events:none}
+.legenda-machine-top{position:relative;display:flex;justify-content:space-between;gap:8px;color:#f8d77e;font-size:10px;font-weight:900;letter-spacing:1px}
+.legenda-title-art{display:flex;justify-content:center;align-items:center;gap:14px;margin:14px 0 5px;text-align:center;color:#ffe39a}
+.legenda-title-art>span{font-size:23px;color:#f3c45e}
+.legenda-title-art div{display:grid;gap:3px}
+.legenda-title-art small{font-size:8px;letter-spacing:3px;color:#d7b878}
+.legenda-title-art strong{font-size:clamp(21px,5vw,34px);letter-spacing:2px;text-shadow:0 3px 15px #e2a84266}
+.legenda-title-art em{font-style:normal;color:#e6a947}
+.legenda-ways{text-align:center;color:#ffe49a;font-weight:900;font-size:12px;letter-spacing:3px;margin:10px 0 13px}
+.legenda-grid{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:9px;border:2px solid #d6a74f;border-radius:15px;background:linear-gradient(145deg,#170f25,#2a1836);box-shadow:inset 0 0 25px #000a,0 7px 22px #0008}
+.legenda-symbol{aspect-ratio:1/1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #e9c87966;border-radius:9px;background:linear-gradient(145deg,#f6e5b9,#b88a49);color:#39233b;box-shadow:inset 0 1px #fff9,0 2px 5px #0006}
+.legenda-symbol span{font-size:clamp(22px,5vw,42px);line-height:1.05;filter:drop-shadow(0 2px 2px #0003)}
+.legenda-symbol small{font-size:clamp(6px,1.5vw,9px);font-weight:1000;letter-spacing:.5px}
+.legenda-symbol.is-wild{background:linear-gradient(145deg,#fff0a7,#d99a35);border-color:#fff0a5;box-shadow:0 0 15px #ffd76b88}
+.legenda-symbol.is-scatter{background:linear-gradient(145deg,#e3c5ff,#8d5aa9);border-color:#e4bfff}
+.legenda-symbol.is-relic{background:linear-gradient(145deg,#c8f6ff,#579bb4);border-color:#c6f4ff}
+.legenda-hit{animation:legendaPulse .35s ease}
+@keyframes legendaPulse{50%{filter:brightness(1.45);transform:scale(1.008)}}
+.legenda-bonus-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.legenda-relic,.legenda-treasure{min-width:0;padding:10px 12px;border:1px solid #d8b05d55;border-radius:11px;background:#160f25cc}
+.legenda-relic>div:first-child{display:flex;justify-content:space-between;gap:5px;align-items:center}
+.legenda-relic b,.legenda-treasure b{font-size:9px;letter-spacing:.8px;color:#ffe19a}
+.legenda-relic small,.legenda-treasure small{font-size:8px;color:#bca9c9}
+.legenda-meter{height:7px;margin-top:8px;border-radius:9px;background:#080611;overflow:hidden}
+.legenda-meter i{display:block;width:0;height:100%;border-radius:9px;background:linear-gradient(90deg,#59b8d2,#d6f6ff);transition:width .25s}
+.legenda-treasure{display:flex;align-items:center;gap:9px}
+.legenda-treasure>span{font-size:25px}
+.legenda-treasure div{display:grid;gap:3px}
+.legenda-win{display:grid;justify-items:center;gap:3px;margin:13px 0 8px;padding:11px;border-top:1px solid #d4aa5d44;border-bottom:1px solid #d4aa5d44}
+.legenda-win>span{font-size:9px;letter-spacing:3px;color:#e9c66f}
+.legenda-win strong{font-size:clamp(25px,6vw,38px);font-variant-numeric:tabular-nums;color:#fff0ad;text-shadow:0 0 18px #e5ad46aa}
+.legenda-win small{font-size:9px;letter-spacing:1px;color:#c9b3d4;text-align:center}
+.legenda-info{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.legenda-info>div{display:grid;gap:4px;padding:8px;text-align:center;background:#100b1d;border:1px solid #b88b493d;border-radius:9px}
+.legenda-info small{font-size:8px;color:#bda7cc;letter-spacing:1px}
+.legenda-info b{font-size:11px;color:#ffe6a2}
+.legenda-controls{display:grid;grid-template-columns:1fr 1.1fr .8fr;align-items:end;gap:9px;margin-top:13px}
+.legenda-bet{display:grid;gap:6px}
+.legenda-bet label{font-size:8px;color:#d9c4e5;letter-spacing:1px;font-weight:900}
+.legenda-bet>div{display:grid;grid-template-columns:29px minmax(0,1fr) 29px;align-items:center}
+.legenda-bet button{height:39px;border:1px solid #a97e43;background:#382440;color:#ffe5a2;border-radius:7px;font-size:18px}
+.legenda-bet input{width:100%;min-width:0;height:39px;border:1px solid #a97e43;border-left:0;border-right:0;background:#120c1e;color:#fff0bd;text-align:center;font-size:11px}
+.legenda-controls .btn{min-height:40px;padding:8px 9px;font-size:10px}
+.legenda-controls button:disabled{opacity:.55}
+.legenda-footnote{margin:12px 0 0;text-align:center;font-size:9px;line-height:1.6;color:#a994b8}
+@media(max-width:540px){.legenda-head{grid-template-columns:auto 1fr;}.legenda-wallet{grid-column:1/-1;text-align:center}.legenda-controls{grid-template-columns:1fr 1fr}.legenda-bet{grid-column:1/-1}.legenda-symbol{border-radius:6px}.legenda-grid{gap:4px;padding:6px}.legenda-bonus-row{gap:6px}.legenda-relic,.legenda-treasure{padding:8px}.legenda-relic>div:first-child{display:grid;gap:2px}}
