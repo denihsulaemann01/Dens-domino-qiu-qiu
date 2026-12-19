@@ -34,10 +34,27 @@ function update(){
  $('legendaSpin').disabled=busy||(freeSpins===0&&Number(app()?.balance||0)<bet);
 }
 async function animate(grid){
- const el=$('legendaGrid');
- for(let i=0;i<(turbo?3:7);i++){renderGrid(randomGrid());await delay(turbo?55:110)}
+ const el=$('legendaGrid');if(!el)return;
+ // Putaran dibuat bertahap: cepat di awal, lalu melambat secara halus.
+ const frames=turbo?5:11;
+ for(let i=0;i<frames;i++){
+  renderGrid(randomGrid());
+  const progress=(i+1)/frames;
+  const wait=turbo?45+progress*35:48+Math.pow(progress,2.2)*145;
+  await delay(wait);
+ }
  renderGrid(grid);
+ const cells=[...el.children];
+ cells.forEach((cell,index)=>{
+  const column=index%5;
+  cell.classList.remove('reel-stop');
+  cell.style.animationDelay=(column*(turbo?35:95))+'ms';
+  void cell.offsetWidth;
+  cell.classList.add('reel-stop');
+ });
  el.classList.remove('legenda-hit');void el.offsetWidth;el.classList.add('legenda-hit');
+ await delay(turbo?360:780);
+ cells.forEach(cell=>{cell.classList.remove('reel-stop');cell.style.animationDelay=''});
 }
 async function open(){
  const s=app();
