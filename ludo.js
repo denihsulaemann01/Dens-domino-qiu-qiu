@@ -10,15 +10,40 @@ async function session(){const {data:{session},error}=await client.auth.getSessi
 async function loadFriends(){const {data,error}=await client.rpc('list_friends');if(error){$('ludoFriendsList').textContent='Daftar teman belum tersedia.';return}const list=data||[];$('ludoFriendsList').innerHTML=list.length?list.map(f=>'<div class="ludo-friend-row"><div><b>'+esc(f.username)+'</b><small>ID pemain: '+esc(f.player_id)+'</small></div><button data-invite="'+esc(f.friend_user_id)+'">Undang</button></div>').join(''):'<p class="ludo-note">Belum ada teman. Tambahkan teman melalui menu Friends.</p>'}
 async function loadInvites(){if(!user)return;const {data,error}=await client.rpc('list_ludo_invites');if(error){$('ludoInvitesList').textContent='Undangan belum dapat dimuat.';return}const list=data||[];$('ludoInvitesList').innerHTML=list.length?list.map(i=>'<div class="ludo-invite-row"><span><b>'+esc(i.inviter_name)+'</b><br>Room '+esc(i.room_code)+' · '+fmt(i.entry_fee)+' chip</span><span><button data-accept="'+i.invite_id+'">Terima</button><button data-decline="'+i.invite_id+'">Tolak</button></span></div>').join(''):'<p class="ludo-note">Tidak ada undangan masuk.</p>'}
 function subscribeRoom(){if(roomChannel)client.removeChannel(roomChannel);roomChannel=client.channel('ludo-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'ludo_players',filter:'room_id=eq.'+roomId},refreshRoom).on('postgres_changes',{event:'UPDATE',schema:'public',table:'ludo_rooms',filter:'id=eq.'+roomId},refreshRoom).subscribe()}
+
+const LB_COLORS=['red','green','blue','yellow'];
+const LB_PATH=(()=>{const a=[];for(let c=1;c<=13;c++)a.push([1,c]);for(let r=2;r<=13;r++)a.push([r,13]);for(let c=12;c>=0;c--)a.push([13,c]);for(let r=12;r>=2;r--)a.push([r,0]);for(let c=1;c<=0;c++)a.push([1,c]);return a.slice(0,52)})();
+const LB_BASES=[[[2,2],[2,4],[4,2],[4,4]],[[2,10],[2,12],[4,10],[4,12]],[[10,2],[10,4],[12,2],[12,4]],[[10,10],[10,12],[12,10],[12,12]]];
+const LB_LANES=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[1,7],[2,7],[3,7],[4,7],[5,7]],[[7,13],[7,12],[7,11],[7,10],[7,9]],[[13,7],[12,7],[11,7],[10,7],[9,7]]];
+function renderBoard(room){
+ const root=$('ludoBoardGrid');if(!root)return;
+ const cells=Array.from({length:225},(_,i)=>{const r=Math.floor(i/15),c=i%15;return '<div class="lb-cell" data-cell="'+r+'-'+c+'"></div>'});
+ root.innerHTML=cells.join('');
+ const cell=(r,c)=>root.querySelector('[data-cell="'+r+'-'+c+'"]');
+ LB_PATH.forEach(([r,c],i)=>{const el=cell(r,c);if(el){el.classList.add('lb-track');if([0,8,13,21,26,34,39,47].includes(i))el.classList.add('lb-safe')}});
+ [[0,0,'red'],[0,9,'green'],[9,0,'blue'],[9,9,'yellow']].forEach(([r,c,color])=>{const el=document.createElement('div');el.className='lb-base '+color;el.innerHTML='<div class="lb-base-inner"><i></i><i></i><i></i><i></i></div>';root.appendChild(el)});
+ const center=cell(7,7);if(center)center.classList.add('lb-center');
+ const brand=document.createElement('div');brand.className='lb-board-brand';brand.innerHTML='V<small>VEXALORA</small>';root.appendChild(brand);
+ const state=room.board_state||{},players=state.players||[];
+ const buckets=new Map();
+ players.forEach(p=>{const seat=Number(p.seat),color=LB_COLORS[seat]||'red';(p.pawns||[-1,-1,-1,-1]).forEach((pos,ix)=>{
+  let coord;if(pos<0)coord=LB_BASES[seat][ix];else if(pos>=57)coord=[7,7];else if(pos>=52)coord=LB_LANES[seat][Math.min(4,pos-52)];else coord=LB_PATH[(seat*13+Number(pos))%52];
+  const key=coord.join('-');if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push({p,seat,color,ix,pos});
+ })});
+ buckets.forEach((tokens,key)=>{const [r,c]=key.split('-').map(Number),el=cell(r,c);if(!el)return;const wrap=document.createElement('div');wrap.className='lb-token-stack';tokens.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='lb-token '+t.color+(t.p.user_id===user?.id?' mine':'');b.textContent=String(t.ix+1);b.title=(t.p.display_name||'Pemain')+' · Pion '+(t.ix+1);b.dataset.pawn=String(t.ix);b.dataset.seat=String(t.seat);b.disabled=!!t.p.is_bot||t.p.user_id!==user?.id||room.current_turn!==user?.id||!state.rolled||Number(t.pos)===57;b.addEventListener('click',()=>movePawn(t.ix));wrap.appendChild(b)});el.appendChild(wrap)});
+}
+async function movePawn(index){const {data,error}=await client.rpc('move_ludo_pawn',{p_room_id:roomId,p_pawn_index:index});if(error)status('Gerakan ditolak: '+error.message);else if(data.winner)status('MENANG! Kamu menerima '+fmt(data.pot)+' chip.');await refreshRoom()}
+
 function renderGame(room,players,bots=[]){
- const panel=$('ludoGamePanel'),state=room.board_state||{},playing=room.status==='playing';
+ const panel=$('ludoGamePanel'),state=room.board_state||{},playing=room.status==='playing';renderBoard(room);
  const ready=room.status==='waiting'&&room.host_id===user.id&&players.length===room.seat_limit;
  panel.hidden=!(playing||room.status==='finished'||ready);
  $('ludoStartMatch').hidden=!ready;
  if(room.status==='finished'){const humanWinner=players.find(p=>p.user_id===room.winner_id);const botWinner=bots.find(p=>p.seat===room.winner_bot_seat);$('ludoTurnLabel').textContent='Pertandingan selesai. Pemenang: '+(humanWinner?.profiles?.username||botWinner?.display_name||'Pemain');$('ludoRoll').disabled=true;document.querySelectorAll('[data-pawn]').forEach(b=>b.disabled=true);return}
  if(!playing)return;
- const current=players.find(p=>p.user_id===room.current_turn);
- $('ludoTurnLabel').textContent=(current?.profiles?.username||'Pemain')+(room.current_turn===user.id?' — GILIRAN KAMU':' sedang bermain');
+ const botTurn=room.current_turn_bot_seat!==null&&room.current_turn_bot_seat!==undefined;
+ const current=players.find(p=>p.user_id===room.current_turn),currentBot=bots.find(p=>p.seat===room.current_turn_bot_seat);
+ $('ludoTurnLabel').textContent=(botTurn?(currentBot?.display_name||'Bot'):(current?.profiles?.username||'Pemain'))+(room.current_turn===user.id?' — GILIRAN KAMU':botTurn?' sedang bermain':' sedang bermain');
  lastDeadline=room.turn_deadline;
  const mine=(state.players||[]).find(p=>p.user_id===user.id);
  const rolled=!!state.rolled,dice=Number(state.last_roll||0);
