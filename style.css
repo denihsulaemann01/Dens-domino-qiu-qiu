@@ -526,3 +526,26 @@ footer{color:#9d88b0;padding-top:28px}
 @keyframes legendaReelFlow{0%{transform:translateY(-8px);filter:blur(1.5px) brightness(1.12);opacity:.82}50%{transform:translateY(5px);filter:blur(2.2px) brightness(1.18);opacity:.94}100%{transform:translateY(-8px);filter:blur(1.5px) brightness(1.12);opacity:.82}}
 .legenda-symbol.reel-stop{animation:legendaReelStop .42s cubic-bezier(.16,.78,.25,1) both!important}
 @media(prefers-reduced-motion:reduce){.legenda-symbol.reel-spinning,.legenda-symbol.reel-stop{animation:none!important}}
+
+/* Panduan permainan universal */
+.game-info-btn{width:30px;height:30px;flex:0 0 30px;border:1px solid #d8b66b99;border-radius:50%;background:linear-gradient(145deg,#382744,#171020);color:#ffe4a0;font-size:18px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 2px 9px #0005}
+.game-info-btn:active{transform:scale(.94)}
+.game-info-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:#08040dcc;backdrop-filter:blur(7px)}
+.game-info-overlay.hidden{display:none!important}
+.game-info-panel{width:min(620px,100%);max-height:min(86vh,820px);overflow:auto;border:1px solid #d8ad5d99;border-radius:18px;background:linear-gradient(155deg,#251632,#100b1b 65%);box-shadow:0 22px 70px #000b;color:#f8edff;padding:17px}
+.game-info-head{position:sticky;top:-17px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:-17px -17px 14px;padding:15px 17px;background:#1b1028f2;border-bottom:1px solid #d8ad5d55}
+.game-info-head small{font-size:9px;letter-spacing:2px;color:#d9b76e;font-weight:900}
+.game-info-head h2{margin:3px 0 0;font-size:19px;color:#ffdfa0}
+.game-info-close{width:34px;height:34px;border:1px solid #d8ad5d66;border-radius:10px;background:#35213e;color:#fff0cb;font-size:24px;line-height:1;cursor:pointer}
+.game-info-content h3{margin:17px 0 7px;color:#f8d88f;font-size:13px;letter-spacing:.5px}
+.game-info-content p,.game-info-content li{font-size:12px;line-height:1.65;color:#dfd1e8}
+.game-info-content p{margin:6px 0}
+.game-info-content ul,.game-info-content ol{padding-left:19px;margin:6px 0}
+.game-info-content .info-note{padding:10px 11px;border:1px solid #b88b4944;border-radius:10px;background:#ffffff08;color:#cbbbd6}
+.game-info-content .info-prize{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 10px;margin:5px 0;border:1px solid #b88b4938;border-radius:8px;background:#ffffff08;font-size:12px;color:#e8dced}
+.game-info-content .info-prize strong{color:#ffe3a0}
+.game-info-content .info-symbols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.game-info-content .info-symbol{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid #b88b4938;border-radius:9px;background:#ffffff08;min-width:0}
+.game-info-content .info-symbol b{font-size:22px;width:31px;text-align:center}
+.game-info-content .info-symbol span{font-size:11px;line-height:1.4;color:#e3d6eb}
+@media(max-width:480px){.game-info-panel{padding:14px}.game-info-head{margin:-14px -14px 12px;padding:13px 14px}.game-info-content .info-symbols{grid-template-columns:1fr}}
