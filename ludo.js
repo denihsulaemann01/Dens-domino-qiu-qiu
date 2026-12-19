@@ -25,9 +25,11 @@ function renderBoard(room){
  const center=cell(7,7);if(center)center.classList.add('lb-center');
  const brand=document.createElement('div');brand.className='lb-board-brand';brand.innerHTML='V<small>VEXALORA</small>';root.appendChild(brand);
  const state=room.board_state||{},players=state.players||[];
+ [[0,0,'red'],[0,9,'green'],[9,0,'blue'],[9,9,'yellow']].forEach(([r,c,color],seat)=>{const base=root.querySelector('.lb-base.'+color);if(!base)return;const inner=base.querySelector('.lb-base-inner');inner.innerHTML='';const player=players.find(p=>Number(p.seat)===seat);(player?.pawns||[-1,-1,-1,-1]).forEach((pos,ix)=>{if(Number(pos)<0){const token=document.createElement('i');token.className='lb-home-token '+color;token.textContent=String(ix+1);inner.appendChild(token)}})});
  const buckets=new Map();
  players.forEach(p=>{const seat=Number(p.seat),color=LB_COLORS[seat]||'red';(p.pawns||[-1,-1,-1,-1]).forEach((pos,ix)=>{
-  let coord;if(pos<0)coord=LB_BASES[seat][ix];else if(pos>=57)coord=[7,7];else if(pos>=52)coord=LB_LANES[seat][Math.min(4,pos-52)];else coord=LB_PATH[(seat*13+Number(pos))%52];
+  if(Number(pos)<0)return;
+  let coord;if(pos>=57)coord=[7,7];else if(pos>=52)coord=LB_LANES[seat][Math.min(4,pos-52)];else coord=LB_PATH[(seat*13+Number(pos))%52];
   const key=coord.join('-');if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push({p,seat,color,ix,pos});
  })});
  buckets.forEach((tokens,key)=>{const [r,c]=key.split('-').map(Number),el=cell(r,c);if(!el)return;const wrap=document.createElement('div');wrap.className='lb-token-stack';tokens.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='lb-token '+t.color+(t.p.user_id===user?.id?' mine':'');b.textContent=String(t.ix+1);b.title=(t.p.display_name||'Pemain')+' · Pion '+(t.ix+1);b.dataset.pawn=String(t.ix);b.dataset.seat=String(t.seat);b.disabled=!!t.p.is_bot||t.p.user_id!==user?.id||room.current_turn!==user?.id||!state.rolled||Number(t.pos)===57;b.addEventListener('click',()=>movePawn(t.ix));wrap.appendChild(b)});el.appendChild(wrap)});
