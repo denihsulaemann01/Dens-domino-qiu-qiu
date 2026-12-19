@@ -549,3 +549,6 @@ footer{color:#9d88b0;padding-top:28px}
 .game-info-content .info-symbol b{font-size:22px;width:31px;text-align:center}
 .game-info-content .info-symbol span{font-size:11px;line-height:1.4;color:#e3d6eb}
 @media(max-width:480px){.game-info-panel{padding:14px}.game-info-head{margin:-14px -14px 12px;padding:13px 14px}.game-info-content .info-symbols{grid-template-columns:1fr}}
+
+.setup-info-row{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin:12px 0 7px;color:#bda9c9;font-size:10px}
+.setup-info-row .game-info-btn{width:32px;height:32px;flex-basis:32px}
