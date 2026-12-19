@@ -4,10 +4,6 @@ const SUPABASE_URL = "https://tjljniubbsjclkdytwgl.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_Y2UeZ_BDZgPBVa5Mg4PpfA_j6T1-BHe";
 
 const $ = (id) => document.getElementById(id);
-// Tempatkan ringkasan akun di header dashboard, seperti bar profil pada desain VEXALORA.
-const dashboardTopbar = document.querySelector(".topbar");
-const dashboardAccount = document.getElementById("accountPanel");
-if (dashboardTopbar && dashboardAccount) dashboardTopbar.appendChild(dashboardAccount);
 const state = { client:null, channel:null, room:null, playerId:null, name:null, hostId:null,
   players:[], hand:[], phase:"waiting", revealedHands:null, chat:[], isHost:false, connected:false,
   user:null, profile:null, balance:0, role:null, xp:0, recoveryMode:false };
