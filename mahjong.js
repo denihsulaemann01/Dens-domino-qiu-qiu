@@ -143,24 +143,38 @@ function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 async function animateReels(finalGrid){
  if(!Array.isArray(finalGrid)||!finalGrid.length)return;
  const rows=finalGrid.length,cols=finalGrid[0].length,el=$('mahjongGrid');
+ if(!el)return;
  let cells=Array.from(el.children);
  if(cells.length!==rows*cols){paintIdleGrid();cells=Array.from(el.children);}
  const pool=Object.keys(symbols);
- for(let col=0;col<cols;col++){
-  for(let tick=0;tick<(turbo?5:12);tick++){
-   for(let row=0;row<rows;row++){
-    const cell=cells[row*cols+col];if(!cell)continue;
-    const sym=pool[Math.floor(Math.random()*pool.length)];setTileVisual(cell,sym);cell.title=sym;
+ const fast=turbo;
+ const tickMs=fast?42:58;
+ const baseDuration=fast?520:980;
+ const stagger=fast?105:165;
+ el.classList.add('spinning');
+ const reels=Array.from({length:cols},(_,col)=>new Promise(resolve=>{
+  const reelCells=Array.from({length:rows},(_,row)=>cells[row*cols+col]).filter(Boolean);
+  reelCells.forEach(cell=>cell.classList.add('reel-spinning'));
+  const interval=setInterval(()=>{
+   reelCells.forEach(cell=>{
+    const sym=pool[Math.floor(Math.random()*pool.length)];
+    setTileVisual(cell,sym);cell.title=sym;
     cell.className='mahjong-cell reel-spinning'+(sym==='WILD'?' wild':sym==='SCATTER'?' scatter':'');
-   }
-   await delay(turbo?28:48);
-  }
-  for(let row=0;row<rows;row++){
-   const cell=cells[row*cols+col],sym=finalGrid[row][col];if(!cell)continue;
-   setTileVisual(cell,sym);cell.title=sym;cell.className='mahjong-cell'+(sym==='WILD'?' wild':sym==='SCATTER'?' scatter':'');
-  }
-  await delay(turbo?18:100);
- }
+   });
+  },tickMs);
+  setTimeout(()=>{
+   clearInterval(interval);
+   reelCells.forEach((cell,row)=>{
+    const sym=finalGrid[row][col];
+    setTileVisual(cell,sym);cell.title=sym;
+    cell.className='mahjong-cell reel-settle'+(sym==='WILD'?' wild':sym==='SCATTER'?' scatter':'');
+   });
+   resolve();
+  },baseDuration+col*stagger);
+ }));
+ await Promise.all(reels);
+ el.classList.remove('spinning');
+ cells.forEach(cell=>cell.classList.remove('reel-settle'));
  lastGrid=finalGrid;
 }
 async function spin(){
