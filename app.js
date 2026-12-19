@@ -4,6 +4,10 @@ const SUPABASE_URL = "https://tjljniubbsjclkdytwgl.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_Y2UeZ_BDZgPBVa5Mg4PpfA_j6T1-BHe";
 
 const $ = (id) => document.getElementById(id);
+// Tempatkan ringkasan akun di header dashboard, seperti bar profil pada desain VEXALORA.
+const dashboardTopbar = document.querySelector(".topbar");
+const dashboardAccount = document.getElementById("accountPanel");
+if (dashboardTopbar && dashboardAccount) dashboardTopbar.appendChild(dashboardAccount);
 const state = { client:null, channel:null, room:null, playerId:null, name:null, hostId:null,
   players:[], hand:[], phase:"waiting", revealedHands:null, chat:[], isHost:false, connected:false,
   user:null, profile:null, balance:0, role:null, xp:0, recoveryMode:false };
@@ -377,7 +381,7 @@ $("railMenuButton")?.addEventListener("click",()=> $("menuToggle")?.click());
  if(friendsBox&&friendsSlot)friendsSlot.appendChild(friendsBox);
  if(historyBox&&historySlot)historySlot.appendChild(historyBox);
  const options=$("menuOptions"); function showMenuOptions(){options.classList.remove("hidden");menu.querySelectorAll(".menu-page").forEach(p=>p.classList.add("hidden"))}
- options?.addEventListener("click",e=>{const b=e.target.closest("[data-menu-page]");if(!b)return;options.classList.add("hidden");$("menuPage-"+b.dataset.menuPage)?.classList.remove("hidden")});
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-menu-page]");if(!b)return;options.classList.add("hidden");menu.classList.remove("hidden");menu.querySelectorAll(".menu-page").forEach(p=>p.classList.add("hidden"));$("menuPage-"+b.dataset.menuPage)?.classList.remove("hidden")});
  menu?.querySelectorAll(".menu-back").forEach(b=>b.addEventListener("click",showMenuOptions));
  toggle?.addEventListener("click",()=>{const opening=menu.classList.contains("hidden");menu.classList.toggle("hidden");if(opening)showMenuOptions()});
  document.addEventListener("click",e=>{if(menu&&!menu.contains(e.target)&&e.target!==toggle)menu.classList.add("hidden")});
