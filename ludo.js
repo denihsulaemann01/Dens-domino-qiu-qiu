@@ -1,0 +1,1 @@
+(()=>{const seats=document.getElementById('ludoSeats'),bet=document.getElementById('ludoBet'),pot=document.getElementById('ludoPot');function update(){pot.textContent=(Number(seats.value)*Number(bet.value)).toLocaleString('id-ID')+' chip'}seats.addEventListener('change',update);bet.addEventListener('change',update);update()})();
