@@ -33,27 +33,39 @@ function update(){
  if($('legendaBetPlus'))$('legendaBetPlus').disabled=busy||bet>=bets[bets.length-1];
  if($('legendaSpin'))$('legendaSpin').disabled=busy||(freeSpins===0&&Number(app()?.balance||0)<bet);
 }
+function renderColumn(grid,column){
+ const el=$('legendaGrid');if(!el)return;
+ for(let r=0;r<3;r++){
+  const key=grid?.[column]?.[r]||'Batik',sym=symbols[key]||symbols.Batik;
+  const cell=el.children[r*5+column];if(!cell)continue;
+  cell.className='legenda-symbol '+(key==='GARUDA'?'is-wild':key==='CANDI'?'is-scatter':key==='RELIC'?'is-relic':'');
+  cell.innerHTML='<span>'+sym.icon+'</span><small>'+sym.name+'</small>';
+ }
+}
 async function animate(grid){
  const el=$('legendaGrid');if(!el)return;
- const frames=turbo?5:11;
- for(let i=0;i<frames;i++){
+ const tick=turbo?62:88,spinDuration=turbo?560:980;
+ const spinStarted=Date.now();
+ renderGrid(randomGrid());
+ [...el.children].forEach(cell=>cell.classList.add('reel-spinning'));
+ while(Date.now()-spinStarted<spinDuration){
   renderGrid(randomGrid());
-  const progress=(i+1)/frames;
-  const wait=turbo?45+progress*35:48+Math.pow(progress,2.2)*145;
-  await delay(wait);
+  [...el.children].forEach(cell=>cell.classList.add('reel-spinning'));
+  await delay(tick);
  }
- renderGrid(grid);
- const cells=[...el.children];
- cells.forEach((cell,index)=>{
-  const column=index%5;
-  cell.classList.remove('reel-stop');
-  cell.style.animationDelay=(column*(turbo?35:95))+'ms';
-  void cell.offsetWidth;
-  cell.classList.add('reel-stop');
- });
+ /* Setiap gulungan berhenti sendiri-sendiri, dari kiri ke kanan. */
+ for(let column=0;column<5;column++){
+  renderColumn(grid,column);
+  for(let r=0;r<3;r++){
+   const cell=el.children[r*5+column];if(!cell)continue;
+   cell.classList.remove('reel-spinning','reel-stop');
+   cell.style.animationDelay='0ms';void cell.offsetWidth;cell.classList.add('reel-stop');
+  }
+  await delay(turbo?105:175);
+ }
  el.classList.remove('legenda-hit');void el.offsetWidth;el.classList.add('legenda-hit');
- await delay(turbo?360:780);
- cells.forEach(cell=>{cell.classList.remove('reel-stop');cell.style.animationDelay=''});
+ await delay(turbo?220:300);
+ [...el.children].forEach(cell=>{cell.classList.remove('reel-spinning','reel-stop');cell.style.animationDelay=''});
 }
 async function open(){
  const s=app();
