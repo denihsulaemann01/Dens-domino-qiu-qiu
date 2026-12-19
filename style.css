@@ -653,3 +653,6 @@ footer{margin-top:auto}
  .game-card-title{font-size:12px}
  .account-card .account-line strong{font-size:10px}
 }
+
+.topbar #accountPanel{order:1;flex:1;min-width:0}.topbar .connection{order:2}.topbar .menu-toggle{order:3}
+@media(max-width:760px){.topbar #accountPanel{flex:1}.topbar .connection{margin-left:auto}.topbar .menu-toggle{flex:0 0 36px}}
