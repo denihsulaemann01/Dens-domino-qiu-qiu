@@ -1,0 +1,99 @@
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const app=()=>window.dominoApp?.getState?.();
+const money=n=>Number(n||0).toLocaleString('id-ID');
+const symbols={
+ GARUDA:{icon:'🦅',name:'GARUDA'},CANDI:{icon:'🛕',name:'CANDI'},NAGA:{icon:'🐉',name:'NAGA'},
+ RELIC:{icon:'💎',name:'PUSAKA'},CHEST:{icon:'🧰',name:'PETI'},Keris:{icon:'🗡️',name:'KERIS'},
+ Wayang:{icon:'🎭',name:'WAYANG'},Batik:{icon:'🌺',name:'BATIK'}
+};
+const bets=[100,500,2000,5000,10000,100000,300000,500000];
+let bet=100,busy=false,turbo=false,freeSpins=0,relicProgress=0;
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+function renderGrid(grid){
+ const el=$('legendaGrid');if(!el)return;
+ el.innerHTML='';
+ for(let r=0;r<3;r++)for(let c=0;c<5;c++){
+  const key=grid?.[c]?.[r]||'Batik',sym=symbols[key]||symbols.Batik;
+  const cell=document.createElement('div');cell.className='legenda-symbol '+(key==='GARUDA'?'is-wild':key==='CANDI'?'is-scatter':key==='RELIC'?'is-relic':'');
+  cell.innerHTML='<span>'+sym.icon+'</span><small>'+sym.name+'</small>';el.appendChild(cell);
+ }
+}
+function randomGrid(){const keys=Object.keys(symbols);return Array.from({length:5},()=>Array.from({length:3},()=>keys[Math.floor(Math.random()*keys.length)]))}
+function update(){
+ $('legendaBet').textContent=money(bet);
+ $('legendaBetInput').value=bet;
+ $('legendaSpin').disabled=busy;
+ $('legendaSpin').textContent=busy?'BERPUTAR...':freeSpins>0?'LANJUT FREE SPIN':'PUTAR';
+ $('legendaTurbo').textContent='TURBO: '+(turbo?'ON':'OFF');
+ $('legendaFreeSpins').textContent='FREE SPIN: '+freeSpins;
+ $('legendaRelicText').textContent=relicProgress+'/10 PUSAKA';
+ $('legendaRelicFill').style.width=Math.min(100,relicProgress*10)+'%';
+ $('legendaBetMinus').disabled=busy;
+ $('legendaBetPlus').disabled=busy;
+}
+async function animate(grid){
+ const el=$('legendaGrid');
+ for(let i=0;i<(turbo?3:7);i++){renderGrid(randomGrid());await delay(turbo?55:110)}
+ renderGrid(grid);
+ el.classList.remove('legenda-hit');void el.offsetWidth;el.classList.add('legenda-hit');
+}
+async function open(){
+ const s=app();
+ if(!s?.user||!s?.client){window.dominoApp?.toast('Login terlebih dahulu untuk bermain.');return}
+ if(s.role&&s.role!=='player'){window.dominoApp?.toast('Hanya akun pemain yang dapat bermain.');return}
+ $('homeView').classList.add('hidden');$('mahjongView')?.classList.add('hidden');$('gameView')?.classList.add('hidden');$('legendaView').classList.remove('hidden');
+ $('legendaBalance').textContent='Saldo: '+money(s.balance)+' chip';
+ renderGrid(randomGrid());update();
+ try{
+  const {data,error}=await s.client.from('legenda_player_state').select('free_spins,relic_progress').maybeSingle();
+  if(!error&&data){freeSpins=Number(data.free_spins||0);relicProgress=Number(data.relic_progress||0);update()}
+ }catch(e){}
+}
+async function spin(){
+ const s=app();if(busy||!s?.user||!s?.client)return;
+ if(freeSpins===0&&Number(s.balance)<bet){window.dominoApp?.toast('Chip tidak cukup.');return}
+ busy=true;let total=0,spinCount=0,bonusList=[];let usedFree=false;update();
+ $('legendaWin').textContent='0';$('legendaResult').textContent='MENGACAK SIMBOL...';
+ try{
+  do{
+   $('legendaStatus').textContent=freeSpins>0?'MISI BONUS BERJALAN':'SEMOGA BERUNTUNG!';
+   const {data,error}=await s.client.rpc('legenda_spin',{p_bet:bet});
+   if(error)throw error;
+   if(!data?.success)throw new Error('Hasil putaran tidak valid.');
+   await animate(data.grid);
+   freeSpins=Number(data.free_spins||0);relicProgress=Number(data.relic_progress||0);
+   total+=Number(data.payout||0);spinCount++;usedFree=usedFree||!!data.used_free_spin;
+   if(data.bonus)bonusList.push(data.bonus);
+   $('legendaWin').textContent=money(total);
+   $('legendaResult').textContent=Number(data.payout)>0?'MENANG '+money(data.payout)+' CHIP':'BELUM MENANG';
+   $('legendaStatus').textContent=data.bonus||'PUTARAN SELESAI';
+   $('legendaBalance').textContent='Saldo: '+money(data.balance)+' chip';
+   $('legendaBalanceValue').textContent=money(data.balance);
+   $('legendaLastBet').textContent=money(data.bet);
+   $('legendaFreeSpins').textContent='FREE SPIN: '+freeSpins;
+   $('legendaRelicText').textContent=relicProgress+'/10 PUSAKA';
+   $('legendaRelicFill').style.width=Math.min(100,relicProgress*10)+'%';
+   if(freeSpins>0){await delay(turbo?150:550)}
+  }while(freeSpins>0);
+  await window.dominoApp.refreshAccount();
+  const fresh=app();if(fresh)$('legendaBalance').textContent='Saldo: '+money(fresh.balance)+' chip';
+  $('legendaBalanceValue').textContent=money(fresh?.balance);
+  $('legendaResult').textContent=total>0?'TOTAL MENANG '+money(total)+' CHIP':'PUTARAN SELESAI';
+  if(bonusList.length)$('legendaStatus').textContent=[...new Set(bonusList)].join(' · ');
+  if(usedFree)$('legendaStatus').textContent+=' · '+spinCount+' PUTARAN BONUS';
+ }catch(e){
+  $('legendaStatus').textContent='PUTARAN GAGAL';
+  $('legendaResult').textContent=e.message||'Terjadi kesalahan.';
+  window.dominoApp?.toast('Legenda Nusantara: '+(e.message||'coba lagi'));
+ }finally{busy=false;update()}
+}
+$('openLegendaCard')?.addEventListener('click',open);
+$('backLegenda')?.addEventListener('click',()=>{$('legendaView').classList.add('hidden');$('homeView').classList.remove('hidden')});
+$('legendaSpin')?.addEventListener('click',spin);
+$('legendaBetMinus')?.addEventListener('click',()=>{if(!busy){bet=bets.filter(x=>x<bet).at(-1)||bets[0];update()}});
+$('legendaBetPlus')?.addEventListener('click',()=>{if(!busy){bet=bets.find(x=>x>bet)||bets[bets.length-1];update()}});
+$('legendaBetInput')?.addEventListener('change',e=>{const n=Number(e.target.value);bet=Math.min(500000,Math.max(100,Number.isFinite(n)?Math.floor(n):100));update()});
+$('legendaTurbo')?.addEventListener('click',()=>{turbo=!turbo;update()});
+renderGrid(randomGrid());update();
+})();
