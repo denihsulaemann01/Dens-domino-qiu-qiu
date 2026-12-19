@@ -552,3 +552,104 @@ footer{color:#9d88b0;padding-top:28px}
 
 .setup-info-row{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin:12px 0 7px;color:#bda9c9;font-size:10px}
 .setup-info-row .game-info-btn{width:32px;height:32px;flex-basis:32px}
+
+
+/* ===== VEXALORA HOME: royal purple dashboard inspired by the approved reference ===== */
+:root{--bg:#080411;--panel:#1a1028;--panel2:#29163d;--green:#f3c45f;--gold:#ffe39a;--muted:#c2afd2;--white:#fff8ed;--line:#bd83e52b}
+html,body{min-height:100%;background:#080411}
+body{background:radial-gradient(ellipse at 70% 0%,#4b1678 0%,#1c0b2e 40%,#080411 82%);background-attachment:fixed}
+body:before,body:after{opacity:.4;border-color:#a83cff18;box-shadow:0 0 0 24px #8d2bd00a,0 0 0 55px #8d2bd006}
+.app-shell{width:auto;max-width:none;min-height:100vh;margin:0 0 0 270px;padding:14px 18px 12px;display:flex;flex-direction:column}
+.topbar{min-height:76px;display:flex;align-items:center;gap:14px;padding:9px 15px;border:1px solid #b66aff66;border-radius:24px;background:linear-gradient(105deg,#1c102dF2,#10091df2);box-shadow:0 8px 32px #0008,0 0 22px #a63aff18}
+.topbar>.brand-logo,.topbar>.brand-copy{display:none}
+.topbar .connection{margin-left:auto;white-space:nowrap}
+.topbar .menu-toggle{flex:0 0 46px}
+.side-rail{position:fixed;z-index:25;left:14px;top:14px;bottom:14px;transform:none;width:238px;min-height:0;padding:18px 13px;align-items:stretch;gap:8px;border:1px solid #b76bff55;border-radius:25px;background:linear-gradient(180deg,#211032f5,#10091cf7 75%);box-shadow:0 18px 55px #0009,inset 0 1px #fff2;backdrop-filter:blur(18px)}
+.sidebar-brand{display:grid;justify-items:center;gap:3px;padding:7px 4px 18px;margin-bottom:9px;border-bottom:1px solid #c38aff26}
+.sidebar-brand img{width:105px;height:92px;object-fit:contain;filter:drop-shadow(0 0 15px #e8a52e55)}
+.sidebar-brand strong{font-family:'Playfair Display',serif;font-size:26px;letter-spacing:2px;color:#ffe09a;text-shadow:0 2px 10px #f4b83f55}
+.sidebar-brand small{font-size:8px;letter-spacing:1.7px;color:#c5a9db}
+.rail-caption{padding:5px 12px;color:#9b7bb3;font-size:9px;letter-spacing:2px}
+.rail-link{width:100%;min-height:49px;flex-direction:row;justify-content:flex-start;gap:15px;padding:0 14px;border:1px solid transparent;border-radius:13px;color:#e6d7f1;text-align:left}
+.rail-link span{width:25px;text-align:center;font-size:23px;color:#d5a1ff}
+.rail-link small{font-size:13px;letter-spacing:0;font-weight:700}
+.rail-link:hover,.rail-link.active{background:linear-gradient(105deg,#ffcf58,#e99b22);border-color:#ffe49b;color:#2b1730;box-shadow:0 5px 20px #f5b63d35}
+.rail-link:hover span,.rail-link.active span{color:#321b2b}
+.rail-divider{display:none}
+.rail-bottom{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:auto;padding:14px 4px 3px;border-top:1px solid #c38aff26;font-size:8px;letter-spacing:1.4px}
+.rail-crown{color:#f4c45e}
+.hero{position:relative;isolation:isolate;width:100%;max-width:none;margin:16px auto 28px;padding:25px 25px 22px;text-align:left;min-height:0}
+.hero:before{z-index:-2;top:0;left:0;transform:none;width:100%;height:285px;border:1px solid #b45cff8c;border-radius:25px;background:radial-gradient(ellipse at 80% 50%,#8d2bdc75,transparent 43%),radial-gradient(ellipse at 15% 80%,#e89a2840,transparent 42%),linear-gradient(110deg,#321052,#170b29 50%,#361052);filter:none;box-shadow:0 12px 36px #0008,inset 0 1px #fff2}
+.hero-art{position:absolute;right:8%;top:30px;width:34%;height:190px;margin:0;opacity:1;transform:none;pointer-events:none}
+.art-glow{background:#b84cff55;filter:blur(38px)}
+.art-tile{border-color:#f4d68e;box-shadow:0 12px 28px #0009,0 0 20px #e9b54b44}
+.art-tile-main{box-shadow:0 0 0 5px #d6b76b22,0 17px 36px #000b,0 0 32px #c15aff55}
+.hero-kicker{display:inline-flex;margin:15px 0 0;padding:7px 13px;border:1px solid #f5d07166;border-radius:20px;background:#170923aa;color:#ffe09a;font-size:9px;letter-spacing:2px}
+.hero-kicker:before,.hero-kicker:after{color:#f6c454}
+.hero h1{max-width:60%;font-family:'Playfair Display',serif;font-size:clamp(38px,5vw,66px);line-height:1.05;margin:18px 0 9px;letter-spacing:-1.8px;color:#ffe8b2;text-shadow:0 5px 22px #000b}
+.hero h1 em{color:#ffc85c}
+.hero>p{max-width:55%;margin:0 0 22px;color:#e0cce9;font-size:13px;line-height:1.6}
+.auth-card{position:relative;z-index:2;max-width:500px;margin:25px auto 0}
+.account-card{display:flex;align-items:center;gap:15px;width:auto;max-width:none!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible}
+.account-card:before{display:none}
+.account-card .account-line{display:grid;gap:3px;min-width:95px;margin:0;padding:0 13px 0 0;border-right:1px solid #cda3ec35}
+.account-card .account-line span,.account-card .wallet-line span{font-size:8px;letter-spacing:1px;color:#bba5ce}
+.account-card .account-line strong{font-size:12px;color:#fff3d4}
+.account-card .wallet-line{display:grid;gap:2px;margin:0;padding:0 13px 0 0;border-right:1px solid #cda3ec35}
+.account-card .wallet-line strong{font-size:18px;color:#fff1c6}
+.account-card .level-panel{min-width:155px;flex:1;margin:0;padding:0;border:0;background:transparent}
+.account-card .level-panel-top{margin-bottom:5px}
+.account-card .level-panel-top strong{font-size:10px}
+.account-card .level-panel-top span,.account-card .level-panel small{font-size:8px}
+.account-card .level-progress{height:6px}
+.game-picker{width:100%;max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px auto 0}
+.game-card{min-width:0;min-height:235px;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;padding:0 0 16px;border:2px solid #e8b94e;border-radius:22px;background:linear-gradient(145deg,#351343,#13091f);box-shadow:0 13px 35px #0008,inset 0 1px #fff3;text-align:left}
+.game-card:hover{transform:translateY(-3px);box-shadow:0 18px 42px #0009,0 0 24px #b348ff28}
+.game-card-art{height:145px;position:relative;display:flex;align-items:center;justify-content:center;border-radius:0;background:radial-gradient(ellipse at 50% 70%,#ffcf5a66,transparent 55%),linear-gradient(130deg,#6a1b24,#250c32)}
+.mahjong-card .game-card-art{background:radial-gradient(ellipse at 50% 60%,#9be85b55,transparent 60%),linear-gradient(130deg,#07552f,#13221c)}
+.legenda-card .game-card-art{background:radial-gradient(ellipse at 50% 60%,#f5c45b66,transparent 60%),linear-gradient(130deg,#63351b,#21102d)}
+.game-card-title{padding:12px 17px 2px;color:#ffe5a0;font-family:'Playfair Display',serif;font-size:clamp(18px,2.2vw,28px);font-style:italic}
+.game-card-subtitle{padding:0 17px;color:#e0cce9;font-size:11px}
+.game-card.is-locked{filter:saturate(.7);opacity:.84}
+.game-card.is-locked:after{content:"🔒 TERBUKA DI LEVEL 7+";align-self:flex-start;margin:10px 17px 0;padding:6px 10px;border-radius:20px;background:#ffffff18;color:#ffe7a4;font-size:9px;font-weight:900}
+#lobbyPanel{margin:25px auto 0}
+.feature-row{justify-content:flex-start}
+.quick-menu{right:20px;top:90px}
+footer{margin-top:auto}
+@media(max-width:760px){
+ .app-shell{margin:0;padding:10px 10px 82px}
+ .topbar{min-height:60px;padding:7px 9px;border-radius:17px;gap:8px}
+ .topbar .connection{font-size:8px;padding:6px 8px}
+ .topbar .menu-toggle{width:38px;height:38px;flex-basis:38px}
+ .side-rail{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;min-height:0;height:66px;margin:0;padding:5px 6px;flex-direction:row;justify-content:space-around;align-items:center;gap:2px;border-radius:17px 17px 0 0;border:1px solid #b76bff55;border-bottom:0;background:#170c25f5;box-shadow:0 -8px 30px #0009}
+ .sidebar-brand,.rail-caption,.rail-bottom{display:none}
+ .rail-link{width:auto;min-width:0;min-height:48px;flex:1;flex-direction:column;justify-content:center;gap:2px;padding:4px 2px;border-radius:10px}
+ .rail-link span{width:auto;font-size:18px;line-height:1}
+ .rail-link small{font-size:8px;white-space:nowrap}
+ .hero{margin:13px auto 20px;padding:17px 14px 15px}
+ .hero:before{height:235px;border-radius:18px}
+ .hero-art{right:1%;top:36px;width:39%;height:135px;transform:scale(.8);transform-origin:top right}
+ .hero-kicker{max-width:58%;font-size:7px;letter-spacing:1px;padding:6px 8px}
+ .hero h1{max-width:65%;font-size:clamp(29px,7vw,42px);margin:15px 0 7px}
+ .hero>p{max-width:64%;font-size:10px;margin-bottom:15px}
+ .account-card{gap:8px;flex-wrap:wrap}
+ .account-card .account-line{min-width:70px;padding-right:7px}
+ .account-card .wallet-line{padding-right:7px}
+ .account-card .wallet-line strong{font-size:13px}
+ .account-card .level-panel{min-width:100%;flex-basis:100%;padding-top:7px;border-top:1px solid #cda3ec35}
+ .game-picker{grid-template-columns:1fr 1fr;gap:9px;margin-top:17px}
+ .game-card{min-height:175px;border-radius:15px;padding-bottom:10px}
+ .game-card-art{height:100px}
+ .game-card-title{padding:9px 10px 2px;font-size:clamp(13px,3.7vw,18px)}
+ .game-card-subtitle{padding:0 10px;font-size:9px}
+ .legenda-card{grid-column:1/-1}
+ .legenda-card .game-card-art{height:115px}
+ .quick-menu{right:10px;top:72px}
+}
+@media(max-width:390px){
+ .hero-art{opacity:.65;right:-5%;transform:scale(.7);transform-origin:top right}
+ .hero h1{font-size:29px}
+ .game-card-art{height:88px}
+ .game-card-title{font-size:12px}
+ .account-card .account-line strong{font-size:10px}
+}
