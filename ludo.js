@@ -12,8 +12,9 @@ async function loadInvites(){if(!user)return;const {data,error}=await client.rpc
 function subscribeRoom(){if(roomChannel)client.removeChannel(roomChannel);roomChannel=client.channel('ludo-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'ludo_players',filter:'room_id=eq.'+roomId},refreshRoom).on('postgres_changes',{event:'UPDATE',schema:'public',table:'ludo_rooms',filter:'id=eq.'+roomId},refreshRoom).subscribe()}
 function renderGame(room,players){
  const panel=$('ludoGamePanel'),state=room.board_state||{},playing=room.status==='playing';
- panel.hidden=!(playing||room.status==='finished');
- $('ludoStartMatch').hidden=!(room.status==='waiting'&&room.host_id===user.id&&players.length===room.seat_limit);
+ const ready=room.status==='waiting'&&room.host_id===user.id&&players.length===room.seat_limit;
+ panel.hidden=!(playing||room.status==='finished'||ready);
+ $('ludoStartMatch').hidden=!ready;
  if(room.status==='finished'){$('ludoTurnLabel').textContent='Pertandingan selesai. Pemenang: '+(players.find(p=>p.user_id===room.winner_id)?.profiles?.username||'Pemain');$('ludoRoll').disabled=true;document.querySelectorAll('[data-pawn]').forEach(b=>b.disabled=true);return}
  if(!playing)return;
  const current=players.find(p=>p.user_id===room.current_turn);
@@ -35,7 +36,7 @@ $('ludoBet').addEventListener('change',updatePot);$('ludoSeats').addEventListene
 $('ludoFriendsList').addEventListener('click',async e=>{const b=e.target.closest('[data-invite]');if(!b||!roomId){if(b)status('Buat room terlebih dahulu sebelum mengundang teman.');return}b.disabled=true;const {error}=await client.rpc('invite_ludo_friend',{p_room_id:roomId,p_friend_id:b.dataset.invite});b.disabled=false;status(error?'Undangan gagal: '+error.message:'Undangan berhasil dikirim!')});
 $('ludoInvitesList').addEventListener('click',async e=>{const b=e.target.closest('[data-accept],[data-decline]');if(!b)return;const accept=!!b.dataset.accept,id=b.dataset.accept||b.dataset.decline;b.disabled=true;const {data,error}=await client.rpc('respond_ludo_invite',{p_invite_id:id,p_accept:accept});if(error){status('Tidak berhasil: '+error.message);b.disabled=false;return}if(accept){await join(data)}await loadInvites()});
 $('ludoStartMatch').addEventListener('click',async()=>{const b=$('ludoStartMatch');b.disabled=true;const {error}=await client.rpc('start_ludo_match',{p_room_id:roomId});b.disabled=false;if(error)status('Gagal memulai: '+error.message);else await refreshRoom()});
-$('ludoRoll').addEventListener('click',async()=>{const b=$('ludoRoll');b.disabled=true;const {data,error}=await client.rpc('roll_ludo_dice',{p_room_id:roomId});if(error){status('Dadu gagal dilempar: '+error.message);await refreshRoom();return}if(data.penalty){status(data.message);await refreshRoom();return}await refreshRoom()});
+$('ludoRoll').addEventListener('click',async()=>{const b=$('ludoRoll');b.disabled=true;const {data,error}=await client.rpc('roll_ludo_dice',{p_room_id:roomId});if(error){status('Dadu gagal dilempar: '+error.message);await refreshRoom();return}if(data.penalty||data.no_move){status(data.message);await refreshRoom();return}await refreshRoom()});
 $('ludoGamePanel').addEventListener('click',async e=>{const b=e.target.closest('[data-pawn]');if(!b)return;document.querySelectorAll('[data-pawn]').forEach(x=>x.disabled=true);const {data,error}=await client.rpc('move_ludo_pawn',{p_room_id:roomId,p_pawn_index:Number(b.dataset.pawn)});if(error)status('Gerakan ditolak: '+error.message);else if(data.winner)status('MENANG! Kamu menerima '+fmt(data.pot)+' chip.');await refreshRoom()});
 setInterval(async()=>{if(!roomId||!lastRoom||lastRoom.status!=='playing'||!lastDeadline)return;const remaining=Date.parse(lastDeadline)-Date.now();$('ludoTurnClock').textContent=Math.max(0,Math.ceil(remaining/1000))+' detik';if(remaining<=0){await client.rpc('expire_ludo_turn',{p_room_id:roomId});await refreshRoom()}},500);
 session();setInterval(loadInvites,12000);setInterval(refreshRoom,2500);
