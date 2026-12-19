@@ -723,3 +723,26 @@ body.logged-in .game-picker{margin-top:22px}
  .side-rail{padding-left:4px!important;padding-right:4px!important}
  .side-rail .rail-link small{font-size:7px!important}
 }
+
+
+/* Mahjong: continuous reel motion and soft staggered landing */
+.mahjong-grid.spinning .mahjong-cell.reel-spinning{
+ animation:mahjongReelFlow .16s linear infinite!important;
+ will-change:transform,filter,opacity;
+}
+.mahjong-cell.reel-settle{
+ animation:mahjongReelSettle .42s cubic-bezier(.18,.78,.22,1) both!important;
+}
+@keyframes mahjongReelFlow{
+ 0%{transform:translateY(-7px) scale(.985);filter:blur(1.3px) brightness(1.12);opacity:.78}
+ 50%{transform:translateY(5px) scale(1.01);filter:blur(2px) brightness(1.2);opacity:.96}
+ 100%{transform:translateY(-7px) scale(.985);filter:blur(1.3px) brightness(1.12);opacity:.78}
+}
+@keyframes mahjongReelSettle{
+ 0%{transform:translateY(-12px) scale(.96);filter:blur(2px) brightness(1.2);opacity:.55}
+ 65%{transform:translateY(2px) scale(1.025);filter:blur(.2px) brightness(1.12);opacity:1}
+ 100%{transform:translateY(0) scale(1);filter:blur(0) brightness(1);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+ .mahjong-grid.spinning .mahjong-cell.reel-spinning,.mahjong-cell.reel-settle{animation:none!important}
+}
