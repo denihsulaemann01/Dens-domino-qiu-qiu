@@ -15,7 +15,7 @@ function renderGame(room,players,bots=[]){
  const ready=room.status==='waiting'&&room.host_id===user.id&&players.length===room.seat_limit;
  panel.hidden=!(playing||room.status==='finished'||ready);
  $('ludoStartMatch').hidden=!ready;
- if(room.status==='finished'){$('ludoTurnLabel').textContent='Pertandingan selesai. Pemenang: '+(players.find(p=>p.user_id===room.winner_id)?.profiles?.username||'Pemain');$('ludoRoll').disabled=true;document.querySelectorAll('[data-pawn]').forEach(b=>b.disabled=true);return}
+ if(room.status==='finished'){const humanWinner=players.find(p=>p.user_id===room.winner_id);const botWinner=bots.find(p=>p.seat===room.winner_bot_seat);$('ludoTurnLabel').textContent='Pertandingan selesai. Pemenang: '+(humanWinner?.profiles?.username||botWinner?.display_name||'Pemain');$('ludoRoll').disabled=true;document.querySelectorAll('[data-pawn]').forEach(b=>b.disabled=true);return}
  if(!playing)return;
  const current=players.find(p=>p.user_id===room.current_turn);
  $('ludoTurnLabel').textContent=(current?.profiles?.username||'Pemain')+(room.current_turn===user.id?' — GILIRAN KAMU':' sedang bermain');
