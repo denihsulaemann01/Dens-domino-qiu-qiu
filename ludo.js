@@ -12,7 +12,7 @@ async function loadInvites(){if(!user)return;const {data,error}=await client.rpc
 function subscribeRoom(){if(roomChannel)client.removeChannel(roomChannel);roomChannel=client.channel('ludo-room-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'ludo_players',filter:'room_id=eq.'+roomId},refreshRoom).on('postgres_changes',{event:'UPDATE',schema:'public',table:'ludo_rooms',filter:'id=eq.'+roomId},refreshRoom).subscribe()}
 
 const LB_COLORS=['red','green','blue','yellow'];
-const LB_PATH=(()=>{const a=[];for(let c=0;c<=13;c++)a.push([0,c]);for(let r=1;r<=13;r++)a.push([r,13]);for(let c=12;c>=0;c--)a.push([13,c]);for(let r=12;r>=1;r--)a.push([r,0]);return a})();
+const LB_PATH=(()=>{const a=[];for(let c=0;c<=13;c++)a.push([0,c]);for(let r=1;r<=13;r++)a.push([r,13]);for(let c=12;c>=0;c--)a.push([13,c]);for(let r=12;r>=1;r--)a.push([r,0]);return a.slice(6).concat(a.slice(0,6))})();
 const LB_BASES=[[[2,2],[2,4],[4,2],[4,4]],[[2,10],[2,12],[4,10],[4,12]],[[10,2],[10,4],[12,2],[12,4]],[[10,10],[10,12],[12,10],[12,12]]];
 const LB_LANES=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[1,7],[2,7],[3,7],[4,7],[5,7]],[[7,13],[7,12],[7,11],[7,10],[7,9]],[[13,7],[12,7],[11,7],[10,7],[9,7]]];
 function renderBoard(room){
@@ -20,7 +20,7 @@ function renderBoard(room){
  const cells=Array.from({length:225},(_,i)=>{const r=Math.floor(i/15),c=i%15;return '<div class="lb-cell" data-cell="'+r+'-'+c+'"></div>'});
  root.innerHTML=cells.join('');
  const cell=(r,c)=>root.querySelector('[data-cell="'+r+'-'+c+'"]');
- LB_PATH.forEach(([r,c],i)=>{const el=cell(r,c);if(el){el.classList.add('lb-track');if([2,6,15,19,28,32,41,45].includes(i))el.classList.add('lb-safe')}});
+ LB_PATH.forEach(([r,c],i)=>{const el=cell(r,c);if(el){el.classList.add('lb-track');if([2,7,15,20,28,33,41,46].includes(i))el.classList.add('lb-safe')}});
  [[0,0,'red'],[0,9,'green'],[9,0,'blue'],[9,9,'yellow']].forEach(([r,c,color])=>{const el=document.createElement('div');el.className='lb-base '+color;el.innerHTML='<div class="lb-base-inner"><i></i><i></i><i></i><i></i></div>';root.appendChild(el)});
  const center=cell(7,7);if(center)center.classList.add('lb-center');
  const brand=document.createElement('div');brand.className='lb-board-brand';brand.innerHTML='V<small>VEXALORA</small>';root.appendChild(brand);
@@ -29,7 +29,7 @@ function renderBoard(room){
  const buckets=new Map();
  players.forEach(p=>{const seat=Number(p.seat),color=LB_COLORS[seat]||'red';(p.pawns||[-1,-1,-1,-1]).forEach((pos,ix)=>{
   if(Number(pos)<0)return;
-  let coord;if(pos>=57)coord=[7,7];else if(pos>=52)coord=LB_LANES[seat][Math.min(4,pos-52)];else coord=LB_PATH[(seat*13+6+Number(pos))%52];
+  let coord;if(pos>=57)coord=[7,7];else if(pos>=52)coord=LB_LANES[seat][Math.min(4,pos-52)];else coord=LB_PATH[(seat*13+Number(pos))%52];
   const key=coord.join('-');if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push({p,seat,color,ix,pos});
  })});
  buckets.forEach((tokens,key)=>{const [r,c]=key.split('-').map(Number),el=cell(r,c);if(!el)return;const wrap=document.createElement('div');wrap.className='lb-token-stack';tokens.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='lb-token '+t.color+(t.p.user_id===user?.id?' mine':'');b.textContent=String(t.ix+1);b.title=(t.p.display_name||'Pemain')+' · Pion '+(t.ix+1);b.dataset.pawn=String(t.ix);b.dataset.seat=String(t.seat);b.disabled=!!t.p.is_bot||t.p.user_id!==user?.id||room.current_turn!==user?.id||!state.rolled||Number(t.pos)===57;b.addEventListener('click',()=>movePawn(t.ix));wrap.appendChild(b)});el.appendChild(wrap)});
