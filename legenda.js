@@ -108,7 +108,7 @@ async function spin(){
    $('legendaResult').textContent=Number(data.payout)>0?'MENANG '+money(data.payout)+' CHIP':'BELUM MENANG';
    $('legendaStatus').textContent=data.bonus||'PUTARAN SELESAI';
    $('legendaBalance').textContent=s.role==='admin'?'Saldo: ∞ (Admin)':'Saldo: '+money(data.balance)+' chip';
-   $('legendaBalanceValue').textContent=money(data.balance);
+   $('legendaBalanceValue').textContent=s.role==='admin'?'∞':money(data.balance);
    $('legendaLastBet').textContent=money(data.bet);
    $('legendaFreeSpins').textContent='FREE SPIN: '+freeSpins;
    $('legendaRelicText').textContent=relicProgress+'/50 PUSAKA';
@@ -117,7 +117,7 @@ async function spin(){
   }while(freeSpins>0);
   await window.dominoApp.refreshAccount();
   const fresh=app();if(fresh)$('legendaBalance').textContent=fresh.role==='admin'?'Saldo: ∞ (Admin)':'Saldo: '+money(fresh.balance)+' chip';
-  $('legendaBalanceValue').textContent=money(fresh?.balance);
+  $('legendaBalanceValue').textContent=fresh?.role==='admin'?'∞':money(fresh?.balance);
   $('legendaResult').textContent=total>0?'TOTAL MENANG '+money(total)+' CHIP':'PUTARAN SELESAI';
   if(bonusList.length)$('legendaStatus').textContent=[...new Set(bonusList)].join(' · ');
   if(usedFree)$('legendaStatus').textContent+=' · '+spinCount+' PUTARAN BONUS';
