@@ -1,48 +1,33 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),app=()=>window.dominoApp?.getState?.();
-const bets=[100,500,2000,5000,10000,100000,300000,500000];
-const money=n=>Number(n||0).toLocaleString('id-ID');
-let bet=100,roundId=null,busy=false,flightToken=0,multiplier=1,admin=false;
+const bets=[100,500,2000,5000,10000,100000,300000,500000],money=n=>Number(n||0).toLocaleString('id-ID');
+let bet=100,roundId=null,busy=false,flightToken=0,multiplier=1,autoHistory=[],soundOn=true;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function balanceText(v){const s=app();$('spacemanBalance').textContent=s?.role==='admin'?'Saldo: ∞ (Admin)':'Saldo: '+money(v??s?.balance)+' chip'}
-function controls(){const active=!!roundId;$('spacemanBetInput').value=bet;$('spacemanBetInput').disabled=active||busy;$('spacemanBetMinus').disabled=active||busy||bet<=100;$('spacemanBetPlus').disabled=active||busy||bet>=500000;$('spacemanStart').disabled=active||busy|| (app()?.role!=='admin'&&Number(app()?.balance||0)<bet);$('spacemanCashout').disabled=!active||busy;$('spacemanStart').textContent=busy?'MENYIAPKAN...':'MULAI MISI';}
-function showView(){const s=app();if(!s?.user||!s?.client){window.dominoApp?.toast('Login terlebih dahulu untuk bermain.');return}['mahjongView','legendaView','gameView'].forEach(id=>$(id)?.classList.add('hidden'));$('homeView').classList.add('hidden');$('spacemanView').classList.remove('hidden');admin=s.role==='admin';balanceText(s.balance);controls()}
-function endView(){flightToken++;roundId=null;busy=false;$('spacemanMachine').classList.remove('flying','crashed');$('spaceFlight').style.transform='';$('spacemanMultiplier').textContent='x1.00';$('spacemanStatus').textContent='SIAP LEPAS LANDAS';$('spacemanMessage').textContent='Siapkan taruhan dan mulai misi!';controls()}
-async function start(){
- const s=app();if(busy||roundId||!s?.user||!s?.client)return;
- if(s.role!=='admin'&&Number(s.balance)<bet){window.dominoApp?.toast('Chip tidak cukup.');return}
- busy=true;controls();$('spacemanStatus').textContent='PERSIAPAN LEPAS LANDAS';$('spacemanMessage').textContent='Mesin roket sedang dinyalakan...';$('spacemanResult').textContent='Hadiah: 0 chip';
- try{
-  const {data,error}=await s.client.rpc('spaceman_start',{p_bet:bet});if(error)throw error;if(!data?.success)throw new Error('Gagal memulai misi.');
-  roundId=data.round_id;multiplier=1;const token=++flightToken;
-  if(s.role!=='admin'){s.balance=Math.max(0,Number(s.balance)-bet);balanceText(s.balance);await window.dominoApp.refreshAccount()}
-  $('spacemanMachine').classList.remove('crashed');$('spacemanMachine').classList.add('flying');$('spacemanStatus').textContent='ASTRONAUT SEDANG TERBANG';$('spacemanMessage').textContent='Ambil hadiah kapan saja sebelum astronot menghilang.';busy=false;controls();
-  while(roundId&&token===flightToken){
-   const {data:check,error:checkError}=await s.client.rpc('spaceman_check',{p_round_id:roundId});
-   if(checkError)throw checkError;
-   if(check?.status==='crashed'){roundId=null;$('spacemanMachine').classList.remove('flying');$('spacemanMachine').classList.add('crashed');$('spacemanStatus').textContent='MISI GAGAL';$('spacemanMessage').textContent='Astronot menghilang! Coba lagi di misi berikutnya.';$('spacemanResult').textContent='Taruhan hilang: '+money(bet)+' chip';await window.dominoApp.refreshAccount();balanceText();break}
-   multiplier=Number(check?.multiplier||1);$('spacemanMultiplier').textContent='x'+multiplier.toFixed(2);$('spaceFlight').style.transform='translateY('+(-Math.min(90,(multiplier-1)*5))+'px)';$('spacemanResult').textContent='Potensi hadiah: '+money(Math.floor(bet*multiplier))+' chip';
-   await wait(170);
+function balanceText(v){const s=app();$('spacemanBalance').textContent=s?.role==='admin'?'∞ (Admin)':money(v??s?.balance);$('spaceTotalBet').textContent=money(roundId?bet:0)}
+function controls(){const active=!!roundId;$('spacemanBetInput').value=bet;$('spacemanBetInput').disabled=active||busy;$('spacemanBetMinus').disabled=active||busy||bet<=100;$('spacemanBetPlus').disabled=active||busy||bet>=500000;$('spacemanStart').hidden=active;$('spacemanStart').disabled=busy|| (app()?.role!=='admin'&&Number(app()?.balance||0)<bet);$('spacemanCashout').disabled=!active||busy;$('spacemanCashoutHalf').disabled=!active||busy;$('spacemanCashout').innerHTML='CASHOUT<br><small>'+money(Math.floor(bet*multiplier))+' chip</small>';$('spacemanCashoutHalf').innerHTML='CASHOUT 50%<br><small>'+money(Math.floor(bet*multiplier*.5))+' chip</small>'}
+function showView(){const s=app();if(!s?.user||!s?.client){window.dominoApp?.toast('Login terlebih dahulu untuk bermain.');return}['mahjongView','legendaView','gameView'].forEach(id=>$(id)?.classList.add('hidden'));$('homeView').classList.add('hidden');$('spacemanView').classList.remove('hidden');document.body.classList.add('spaceman-open');$('spacePlayerName').textContent=s.username||s.profile?.username||'Pemain';balanceText(s.balance);controls()}
+function addHistory(label,value,good){autoHistory.unshift({label,value,good});autoHistory=autoHistory.slice(0,7);$('spacemanHistory').innerHTML=autoHistory.map(x=>'<div class="space-history-item"><span>'+x.label+'</span><b style="color:'+(x.good?'#ffe06b':'#ff9aaf')+'">'+x.value+'</b></div>').join('');$('spacemanTicker').innerHTML='<b>RIWAYAT:</b>'+autoHistory.map(x=>'<span>'+x.value+'</span>').join('')}
+function endRound(){roundId=null;flightToken++;$('spacemanMachine').classList.remove('flying');controls();balanceText()}
+async function start(){const s=app();if(busy||roundId||!s?.user||!s?.client)return;if(s.role!=='admin'&&Number(s.balance)<bet){window.dominoApp?.toast('Chip tidak cukup.');return}
+ busy=true;controls();$('spacemanStatus').textContent='PERSIAPAN LEPAS LANDAS';$('spacemanMessage').textContent='Mesin roket sedang dinyalakan...';$('spacemanResult').textContent='Menyiapkan taruhan...';
+ try{const {data,error}=await s.client.rpc('spaceman_start',{p_bet:bet});if(error)throw error;if(!data?.success)throw new Error('Gagal memulai misi.');roundId=data.round_id;multiplier=1;const token=++flightToken;if(s.role!=='admin'){s.balance=Math.max(0,Number(s.balance)-bet);await window.dominoApp.refreshAccount()}balanceText();$('spacemanMachine').classList.remove('crashed');$('spacemanMachine').classList.add('flying');$('spacemanStatus').textContent='ASTRONAUT SEDANG TERBANG';$('spacemanMessage').textContent='Ambil hadiah sebelum astronot menghilang.';$('spacePlayerBet').textContent=money(bet);$('spacePlayerMulti').textContent='1.00x';$('spacePlayerWin').textContent='-';$('spacePlayerState').textContent='Dalam penerbangan';busy=false;controls();
+  while(roundId&&token===flightToken){const {data:check,error:ce}=await s.client.rpc('spaceman_check',{p_round_id:roundId});if(ce)throw ce;if(check?.status==='crashed'){const lost=bet;endRound();$('spacemanMachine').classList.add('crashed');$('spacemanStatus').textContent='PENERBANGAN BERAKHIR';$('spacemanMessage').textContent='Astronot menghilang ke luar angkasa.';$('spacemanResult').textContent='Taruhan hilang: '+money(lost)+' chip';$('spacePlayerState').textContent='Gagal';$('spacePlayerWin').textContent='0';addHistory('Misi gagal',check.multiplier?.toFixed?.(2)+'x'||'CRASH',false);await window.dominoApp.refreshAccount();balanceText();break}
+   multiplier=Number(check?.multiplier||1);$('spacemanMultiplier').textContent=multiplier.toFixed(2)+'x';const progress=Math.min(1,(multiplier-1)/5);$('spaceAstronaut').style.left=(48+progress*27)+'%';$('spaceAstronaut').style.top=(62-progress*39)+'%';$('spacePlayerMulti').textContent=multiplier.toFixed(2)+'x';$('spacemanResult').textContent='Potensi hadiah: '+money(Math.floor(bet*multiplier))+' chip';controls();
+   if($('spaceAutoCash').checked&&multiplier>=Math.max(1.01,Number($('spaceAutoTarget').value)||2)){await cashout(100);break}
+   if($('spaceAutoHalf').checked&&multiplier>=Math.max(1.01,Number($('spaceAutoHalfTarget').value)||1.5)){await cashout(50);break}
+   await wait(160)
   }
- }catch(e){roundId=null;$('spacemanMachine').classList.remove('flying');$('spacemanStatus').textContent='KONEKSI MISI TERPUTUS';$('spacemanMessage').textContent=e.message||'Terjadi kesalahan.';window.dominoApp?.toast('Space Man: '+(e.message||'coba lagi'))}
- finally{busy=false;controls()}
-}
-async function cashout(){
- const s=app();if(!roundId||busy||!s?.client)return;busy=true;controls();
- try{
-  const id=roundId;const {data,error}=await s.client.rpc('spaceman_cashout',{p_round_id:id});if(error)throw error;
-  roundId=null;flightToken++;$('spacemanMachine').classList.remove('flying');
-  if(data?.success){$('spacemanStatus').textContent='HADIAH BERHASIL DIAMBIL';$('spacemanMessage').textContent='Pendaratan berhasil! Selamat, pilot.';$('spacemanResult').textContent='+'+money(data.payout)+' chip · x'+Number(data.multiplier).toFixed(2);$('spacemanMultiplier').textContent='x'+Number(data.multiplier).toFixed(2)}
-  else{$('spacemanMachine').classList.add('crashed');$('spacemanStatus').textContent='TERLAMBAT';$('spacemanMessage').textContent=data?.message||'Astronot sudah menghilang.';$('spacemanResult').textContent='Taruhan hilang: '+money(bet)+' chip'}
-  await window.dominoApp.refreshAccount();balanceText();
- }catch(e){window.dominoApp?.toast('Gagal mengambil hadiah: '+(e.message||'coba lagi'))}
- finally{busy=false;controls()}
-}
+ }catch(e){endRound();$('spacemanStatus').textContent='KONEKSI TERPUTUS';$('spacemanMessage').textContent=e.message||'Terjadi kesalahan.';window.dominoApp?.toast('Space Man: '+(e.message||'coba lagi'))}finally{busy=false;controls()}}
+async function cashout(percent=100){const s=app();if(!roundId||busy||!s?.client)return;busy=true;controls();try{const id=roundId;const {data,error}=await s.client.rpc('spaceman_cashout',{p_round_id:id,p_percent:percent});if(error)throw error;if(data?.success){const payout=Number(data.payout||0),multi=Number(data.multiplier||1);endRound();$('spacemanStatus').textContent='CASHOUT BERHASIL';$('spacemanMessage').textContent='Astronot berhasil kembali dengan hadiah!';$('spacemanMultiplier').textContent=multi.toFixed(2)+'x';$('spacemanResult').textContent='+'+money(payout)+' chip · '+percent+'%';$('spacePlayerWin').textContent=money(payout);$('spacePlayerState').textContent='Berhasil cashout';addHistory('Cashout '+percent+'%',multi.toFixed(2)+'x',true)}else{endRound();$('spacemanMachine').classList.add('crashed');$('spacemanStatus').textContent='TERLAMBAT';$('spacemanMessage').textContent=data?.message||'Astronot sudah menghilang.';$('spacemanResult').textContent='Taruhan hilang: '+money(bet)+' chip';$('spacePlayerState').textContent='Gagal';addHistory('Misi gagal','CRASH',false)}await window.dominoApp.refreshAccount();balanceText()}catch(e){window.dominoApp?.toast('Gagal cashout: '+(e.message||'coba lagi'))}finally{busy=false;controls()}}
 $('openSpacemanCard')?.addEventListener('click',showView);
-$('backSpaceman')?.addEventListener('click',()=>{if(roundId){window.dominoApp?.toast('Selesaikan misi terlebih dahulu sebelum keluar.');return}$('spacemanView').classList.add('hidden');$('homeView').classList.remove('hidden')});
-$('spacemanStart')?.addEventListener('click',start);$('spacemanCashout')?.addEventListener('click',cashout);
+$('backSpaceman')?.addEventListener('click',()=>{if(roundId){window.dominoApp?.toast('Selesaikan misi terlebih dahulu sebelum keluar.');return}document.body.classList.remove('spaceman-open');$('spacemanView').classList.add('hidden');$('homeView').classList.remove('hidden')});
+$('spacemanStart')?.addEventListener('click',start);$('spacemanCashout')?.addEventListener('click',()=>cashout(100));$('spacemanCashoutHalf')?.addEventListener('click',()=>cashout(50));
 $('spacemanBetMinus')?.addEventListener('click',()=>{if(!roundId&&!busy){bet=bets.filter(x=>x<bet).at(-1)||100;controls()}});
 $('spacemanBetPlus')?.addEventListener('click',()=>{if(!roundId&&!busy){bet=bets.find(x=>x>bet)||500000;controls()}});
 $('spacemanBetInput')?.addEventListener('change',e=>{bet=Math.min(500000,Math.max(100,Math.floor(Number(e.target.value)||100)));controls()});
+$('clearSpaceHistory')?.addEventListener('click',()=>{$('spacemanHistory').innerHTML='<p>Belum ada penerbangan</p>';$('spacemanTicker').innerHTML='<b>RIWAYAT:</b><span>Belum ada hasil ronde</span>';autoHistory=[]});
+$('spaceFullscreen')?.addEventListener('click',()=>{const el=$('spacemanView');if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.()});
+$('spaceHelp')?.addEventListener('click',()=>window.dominoApp?.toast('Pasang taruhan, mulai misi, lalu cashout sebelum astronot menghilang. Auto Cashout bisa diaktifkan.'));
+$('spaceSound')?.addEventListener('click',()=>{soundOn=!soundOn;$('spaceSound').textContent=soundOn?'♪':'×';window.dominoApp?.toast(soundOn?'Suara aktif':'Suara nonaktif')});
 controls();
 })();
