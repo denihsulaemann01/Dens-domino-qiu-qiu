@@ -243,8 +243,49 @@ async function refreshAccount(user){
   $("authPanel").classList.add("hidden");$("accountPanel").classList.remove("hidden");
   $("gamePicker").classList.toggle("hidden",profile.role!=="player");$("lobbyPanel").classList.add("hidden");$("logoutButton").classList.remove("hidden");document.body.classList.add("logged-in");
   await refreshChipHistory();
+  if(profile.role==="admin")await loadAdminXpPlayers();else $("adminXpPanel")?.classList.add("hidden");
   setConnection(true,"Login: "+profile.username);
 }
+
+async function loadAdminXpPlayers(){
+  const panel=$("adminXpPanel"),list=$("adminXpPlayers");
+  if(!panel||state.role!=="admin"||!state.client){panel?.classList.add("hidden");return}
+  panel.classList.remove("hidden");list.innerHTML='<p class="hint">Memuat daftar pemain...</p>';
+  const {data,error}=await state.client.from("profiles").select("username,player_id,xp").eq("role","player").order("player_id",{ascending:true}).limit(500);
+  if(error){list.innerHTML='<p class="hint">Daftar pemain gagal dimuat: '+escapeHtml(error.message)+'</p>';return}
+  const players=data||[];
+  $("adminXpTotal").textContent=players.length.toLocaleString("id-ID");
+  $("adminXpSum").textContent=players.reduce((n,p)=>n+Number(p.xp||0),0).toLocaleString("id-ID");
+  panel.dataset.players=JSON.stringify(players);
+  renderAdminXpPlayers();
+}
+function renderAdminXpPlayers(){
+  const list=$("adminXpPlayers"),panel=$("adminXpPanel");if(!list||!panel)return;
+  let players=[];try{players=JSON.parse(panel.dataset.players||"[]")}catch{}
+  const q=String($("adminXpSearch")?.value||"").trim().toLowerCase();
+  players=players.filter(p=>String(p.username||"").toLowerCase().includes(q)||String(p.player_id||"").includes(q));
+  if(!players.length){list.innerHTML='<p class="hint">Pemain tidak ditemukan.</p>';return}
+  list.innerHTML=players.map(p=>{
+    const xp=Math.min(10000,Math.max(0,Number(p.xp||0))),level=Math.min(100,Math.floor(xp/100)),progress=level>=100?100:xp%100;
+    return '<article class="admin-xp-player"><div class="admin-xp-player-top"><b>'+escapeHtml(p.username)+'</b><small>ID '+escapeHtml(p.player_id)+'</small></div><div class="admin-xp-level"><span>LEVEL '+level+'</span><span>'+xp.toLocaleString("id-ID")+' / 10.000 XP</span></div><div class="admin-xp-bar"><i style="width:'+progress+'%"></i></div><form class="admin-xp-edit" data-player-id="'+Number(p.player_id)+'"><input name="xp" type="number" min="0" max="10000" step="1" value="'+xp+'" aria-label="XP baru untuk '+escapeHtml(p.username)+'"><button type="submit">Simpan XP</button></form></article>'
+  }).join("");
+}
+document.addEventListener("submit",async e=>{
+  const form=e.target.closest(".admin-xp-edit");if(!form)return;
+  e.preventDefault();if(state.role!=="admin"||!state.client)return;
+  const input=form.elements.xp,amount=Number(input.value),playerId=Number(form.dataset.playerId);
+  if(!Number.isInteger(amount)||amount<0||amount>10000){toast("XP harus 0 sampai 10.000");return}
+  const button=form.querySelector("button");button.disabled=true;button.textContent="Menyimpan...";
+  const {data,error}=await state.client.rpc("admin_set_player_xp",{p_player_id:playerId,p_xp:amount});
+  button.disabled=false;button.textContent="Simpan XP";
+  if(error){toast("Gagal mengubah XP: "+error.message);return}
+  const panel=$("adminXpPanel");let players=[];try{players=JSON.parse(panel.dataset.players||"[]")}catch{}
+  const player=players.find(p=>Number(p.player_id)===playerId);if(player)player.xp=amount;
+  panel.dataset.players=JSON.stringify(players);$("adminXpSum").textContent=players.reduce((n,p)=>n+Number(p.xp||0),0).toLocaleString("id-ID");
+  renderAdminXpPlayers();toast("XP "+(data?.username||"pemain")+" berhasil diperbarui.");
+});
+document.addEventListener("input",e=>{if(e.target.id==="adminXpSearch")renderAdminXpPlayers()});
+document.addEventListener("click",e=>{if(e.target.closest("#adminXpRefresh"))loadAdminXpPlayers()});
 
 async function refreshChipHistory(){
   const el=$("chipHistory");
