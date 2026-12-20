@@ -546,7 +546,7 @@ footer{color:#9d88b0;padding-top:28px}
 .game-info-content .info-prize strong{color:#ffe3a0}
 .game-info-content .info-symbols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .game-info-content .info-symbol{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid #b88b4938;border-radius:9px;background:#ffffff08;min-width:0}
-.game-info-content .info-symbol b{font-size:22px;width:31px;text-align:center}
+.game-info-content .info-symbol b{font-size:22px;width:54px;height:54px;flex:0 0 54px;display:flex;align-items:center;justify-content:center;text-align:center}.game-info-content .info-symbol b.info-symbol-art img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #0005);user-select:none;-webkit-user-drag:none}
 .game-info-content .info-symbol span{font-size:11px;line-height:1.4;color:#e3d6eb}
 @media(max-width:480px){.game-info-panel{padding:14px}.game-info-head{margin:-14px -14px 12px;padding:13px 14px}.game-info-content .info-symbols{grid-template-columns:1fr}}
 
