@@ -475,6 +475,7 @@ footer{color:#9d88b0;padding-top:28px}
 .legenda-grid{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:9px;border:2px solid #d6a74f;border-radius:15px;background:linear-gradient(145deg,#170f25,#2a1836);box-shadow:inset 0 0 25px #000a,0 7px 22px #0008}
 .legenda-symbol{aspect-ratio:1/1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #e9c87966;border-radius:9px;background:linear-gradient(145deg,#f6e5b9,#b88a49);color:#39233b;box-shadow:inset 0 1px #fff9,0 2px 5px #0006}
 .legenda-symbol span{font-size:clamp(22px,5vw,42px);line-height:1.05;filter:drop-shadow(0 2px 2px #0003)}
+.legenda-symbol img{display:block;width:100%;height:calc(100% - 12px);min-height:0;object-fit:contain;padding:3px;box-sizing:border-box;filter:drop-shadow(0 2px 3px #0005);user-select:none;-webkit-user-drag:none}
 .legenda-symbol small{font-size:clamp(6px,1.5vw,9px);font-weight:1000;letter-spacing:.5px}
 .legenda-symbol.is-wild{background:linear-gradient(145deg,#fff0a7,#d99a35);border-color:#fff0a5;box-shadow:0 0 15px #ffd76b88}
 .legenda-symbol.is-scatter{background:linear-gradient(145deg,#e3c5ff,#8d5aa9);border-color:#e4bfff}
