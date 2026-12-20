@@ -129,7 +129,7 @@ function openGame(){
  const s=app();
  if(!s?.user){window.dominoApp?.toast('Silakan login terlebih dahulu.');return}
  
-  if(Number(s.xp||0)<700){window.dominoApp?.toast('Mahjong terkunci. Mainkan Domino Gaple sampai Level 7 (700 XP).');return}
+  if(s.role!=='admin'&&Number(s.xp||0)<700){window.dominoApp?.toast('Mahjong terkunci. Mainkan Domino Gaple sampai Level 7 (700 XP).');return}
  $('homeView').classList.add('hidden');$('gameView').classList.add('hidden');$('mahjongView').classList.remove('hidden');
  if(!lastGrid)paintIdleGrid();
  showBalance(s.balance);updateMultiplier(0);updateControls();loadState();
