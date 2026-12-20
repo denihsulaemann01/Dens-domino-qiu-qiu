@@ -81,7 +81,7 @@ async function open(){
  if(!s?.user||!s?.client){window.dominoApp?.toast('Login terlebih dahulu untuk bermain.');return}
  
  $('homeView').classList.add('hidden');$('mahjongView')?.classList.add('hidden');$('gameView')?.classList.add('hidden');$('legendaView').classList.remove('hidden');
- $('legendaBalance').textContent=s.role==='admin'?'Saldo: ∞ (Admin)':'Saldo: '+money(s.balance)+' chip';
+ $('legendaBalance').textContent=s.role==='admin'?'Saldo: ∞ (Admin)':'Saldo: '+money(s.balance)+' chip';if($('legendaBalanceValue'))$('legendaBalanceValue').textContent=s.role==='admin'?'∞':money(s.balance);
  renderGrid(randomGrid());update();
  try{
   const {data,error}=await s.client.from('legenda_player_state').select('free_spins,relic_progress').maybeSingle();
