@@ -71,9 +71,9 @@ async function animate(grid){
 async function open(){
  const s=app();
  if(!s?.user||!s?.client){window.dominoApp?.toast('Login terlebih dahulu untuk bermain.');return}
- if(s.role&&s.role!=='player'){window.dominoApp?.toast('Hanya akun pemain yang dapat bermain.');return}
+ 
  $('homeView').classList.add('hidden');$('mahjongView')?.classList.add('hidden');$('gameView')?.classList.add('hidden');$('legendaView').classList.remove('hidden');
- $('legendaBalance').textContent='Saldo: '+money(s.balance)+' chip';
+ $('legendaBalance').textContent=s.role==='admin'?'Saldo: ∞ (Admin)':'Saldo: '+money(s.balance)+' chip';
  renderGrid(randomGrid());update();
  try{
   const {data,error}=await s.client.from('legenda_player_state').select('free_spins,relic_progress').maybeSingle();
@@ -82,7 +82,7 @@ async function open(){
 }
 async function spin(){
  const s=app();if(busy||!s?.user||!s?.client)return;
- if(freeSpins===0&&Number(s.balance)<bet){window.dominoApp?.toast('Chip tidak cukup.');return}
+ if(s.role!=='admin'&&freeSpins===0&&Number(s.balance)<bet){window.dominoApp?.toast('Chip tidak cukup.');return}
  busy=true;let total=0,spinCount=0,bonusList=[];let usedFree=false;update();
  $('legendaWin').textContent='0';$('legendaResult').textContent='MENGACAK SIMBOL...';
  try{
@@ -98,7 +98,7 @@ async function spin(){
    $('legendaWin').textContent=money(total);
    $('legendaResult').textContent=Number(data.payout)>0?'MENANG '+money(data.payout)+' CHIP':'BELUM MENANG';
    $('legendaStatus').textContent=data.bonus||'PUTARAN SELESAI';
-   $('legendaBalance').textContent='Saldo: '+money(data.balance)+' chip';
+   $('legendaBalance').textContent=s.role==='admin'?'Saldo: ∞ (Admin)':'Saldo: '+money(data.balance)+' chip';
    $('legendaBalanceValue').textContent=money(data.balance);
    $('legendaLastBet').textContent=money(data.bet);
    $('legendaFreeSpins').textContent='FREE SPIN: '+freeSpins;
@@ -107,7 +107,7 @@ async function spin(){
    if(freeSpins>0){await delay(turbo?150:550)}
   }while(freeSpins>0);
   await window.dominoApp.refreshAccount();
-  const fresh=app();if(fresh)$('legendaBalance').textContent='Saldo: '+money(fresh.balance)+' chip';
+  const fresh=app();if(fresh)$('legendaBalance').textContent=fresh.role==='admin'?'Saldo: ∞ (Admin)':'Saldo: '+money(fresh.balance)+' chip';
   $('legendaBalanceValue').textContent=money(fresh?.balance);
   $('legendaResult').textContent=total>0?'TOTAL MENANG '+money(total)+' CHIP':'PUTARAN SELESAI';
   if(bonusList.length)$('legendaStatus').textContent=[...new Set(bonusList)].join(' · ');
