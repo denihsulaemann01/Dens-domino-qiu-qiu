@@ -10,6 +10,14 @@ const symbols={
 const symbolImage=sym=>'<img src="assets/legenda-nusantara/'+sym.image+'" alt="" loading="eager" draggable="false">';
 const bets=[100,500,2000,5000,10000,100000,300000,500000];
 let bet=100,busy=false,turbo=false,freeSpins=0,relicProgress=0;
+const audioContext=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{const c=window.__vexaloraAudio||(window.__vexaloraAudio=new C());if(c.state==='suspended')c.resume();return c}catch(e){return null}};
+function slotSound(kind,index=0){
+ const c=audioContext();if(!c)return;
+ const now=c.currentTime,osc=c.createOscillator(),gain=c.createGain();
+ osc.connect(gain);gain.connect(c.destination);
+ if(kind==='spin'){osc.type='sawtooth';osc.frequency.setValueAtTime(240,now);osc.frequency.exponentialRampToValueAtTime(75,now+.72);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.055,now+.06);gain.gain.exponentialRampToValueAtTime(.0001,now+.76);osc.start(now);osc.stop(now+.78);}
+ else{osc.type='sine';const win=kind==='win';osc.frequency.setValueAtTime(win?660:420+index*55,now);osc.frequency.exponentialRampToValueAtTime(win?990:260+index*35,now+(win?.24:.12));gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(win?.09:.055,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+(win?.34:.16));osc.start(now);osc.stop(now+(win?.36:.18));}
+}
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 function renderGrid(grid){
  const el=$('legendaGrid');if(!el)return;
@@ -32,7 +40,7 @@ function update(){
  if($('legendaRelicFill'))$('legendaRelicFill').style.width=Math.min(100,relicProgress/50*100)+'%';
  if($('legendaBetMinus'))$('legendaBetMinus').disabled=busy||bet<=bets[0];
  if($('legendaBetPlus'))$('legendaBetPlus').disabled=busy||bet>=bets[bets.length-1];
- if($('legendaSpin'))$('legendaSpin').disabled=busy||(freeSpins===0&&Number(app()?.balance||0)<bet);
+ if($('legendaSpin'))$('legendaSpin').disabled=busy||(app()?.role!=='admin'&&freeSpins===0&&Number(app()?.balance||0)<bet);
 }
 function renderColumn(grid,column){
  const el=$('legendaGrid');if(!el)return;
@@ -46,7 +54,7 @@ function renderColumn(grid,column){
 async function animate(grid){
  const el=$('legendaGrid');if(!el)return;
  const tick=turbo?62:88,spinDuration=turbo?560:980;
- const spinStarted=Date.now();
+ slotSound('spin');const spinStarted=Date.now();
  renderGrid(randomGrid());
  [...el.children].forEach(cell=>cell.classList.add('reel-spinning'));
  while(Date.now()-spinStarted<spinDuration){
@@ -56,7 +64,7 @@ async function animate(grid){
  }
  /* Setiap gulungan berhenti sendiri-sendiri, dari kiri ke kanan. */
  for(let column=0;column<5;column++){
-  renderColumn(grid,column);
+  renderColumn(grid,column);slotSound('stop',column);
   for(let r=0;r<3;r++){
    const cell=el.children[r*5+column];if(!cell)continue;
    cell.classList.remove('reel-spinning','reel-stop');
@@ -92,6 +100,7 @@ async function spin(){
    if(error)throw error;
    if(!data?.success)throw new Error('Hasil putaran tidak valid.');
    await animate(data.grid);
+   if(Number(data.payout)>0)slotSound('win');
    freeSpins=Number(data.free_spins||0);relicProgress=Number(data.relic_progress||0);
    total+=Number(data.payout||0);spinCount++;usedFree=usedFree||!!data.used_free_spin;
    if(data.bonus)bonusList.push(data.bonus);
