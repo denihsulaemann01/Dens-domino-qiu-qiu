@@ -250,13 +250,8 @@ async function loadAdminXpPlayers(){
  const panel=$("adminXpPanel"),list=$("adminXpPlayers");
  if(!panel||state.role!=="admin"||!state.client){panel?.classList.add("hidden");return}
  panel.classList.remove("hidden");list.innerHTML='<p class="hint">Memuat daftar pemain...</p>';
- const [{data:profiles,error},{data:wallets,walletError}]=await Promise.all([
-  state.client.from("profiles").select("id,username,player_id,xp").eq("role","player").order("player_id",{ascending:true}).limit(500),
-  state.client.from("wallets").select("user_id,balance").limit(1000)
- ]);
- if(error||walletError){list.innerHTML='<p class="hint">Data pemain gagal dimuat: '+escapeHtml((error||walletError).message)+'</p>';return}
- const byUser=new Map((wallets||[]).map(w=>[w.user_id,Number(w.balance||0)]));
- const players=(profiles||[]).map(p=>({...p,balance:byUser.get(p.id)||0}));
+ const {data:players,error}=await state.client.rpc("admin_list_players");
+ if(error){list.innerHTML='<p class="hint">Data pemain gagal dimuat: '+escapeHtml(error.message)+'</p>';return}
  $("adminXpTotal").textContent=players.length.toLocaleString("id-ID");
  $("adminXpSum").textContent=players.reduce((n,p)=>n+Number(p.xp||0),0).toLocaleString("id-ID");
  panel.dataset.players=JSON.stringify(players);renderAdminXpPlayers();
