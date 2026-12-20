@@ -641,3 +641,6 @@ body.spaceman-open #homeView,body.spaceman-open #mahjongView,body.spaceman-open 
  .space-moon{top:16%;width:115px}.space-moon span{font-size:36px}.space-astronaut{top:52%;font-size:64px}.space-stage-status{top:10px;font-size:8px}.space-stage-message{top:31%;font-size:9px}
 }
 @media(max-width:390px){.space-history{width:136px}.space-player-panel{width:148px}.space-auto-panel{width:154px}.space-auto-row label{font-size:7px}.space-moon{width:100px}.space-moon span{font-size:31px}}
+
+/* Stage state classes */
+.space-stage.flying .space-astronaut{filter:drop-shadow(0 0 18px #ffe9a1);animation:spaceBob .6s ease-in-out infinite alternate}.space-stage.crashed .space-astronaut{opacity:0}.space-stage.crashed .space-explosion{display:block}
