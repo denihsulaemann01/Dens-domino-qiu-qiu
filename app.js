@@ -221,7 +221,7 @@ function canPlay(){
 }
 async function refreshAccount(user){
   if(!user){
-    state.user=null;state.profile=null;state.balance=0;state.role=null;state.xp=0;
+    state.user=null;state.profile=null;state.balance=0;state.role=null;state.xp=0;$("adminXpPanel")?.classList.add("hidden");
     $("authPanel").classList.remove("hidden");$("accountPanel").classList.add("hidden");$("gamePicker").classList.add("hidden");$("lobbyPanel").classList.add("hidden");$("logoutButton").classList.add("hidden");document.body.classList.remove("logged-in");
     return;
   }
