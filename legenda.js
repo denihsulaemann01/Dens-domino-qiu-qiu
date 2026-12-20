@@ -27,8 +27,8 @@ function update(){
  if($('legendaSpin'))$('legendaSpin').textContent=busy?'BERPUTAR...':freeSpins>0?'LANJUT FREE SPIN':'PUTAR';
  if($('legendaTurbo'))$('legendaTurbo').textContent='TURBO: '+(turbo?'ON':'OFF');
  if($('legendaFreeSpins'))$('legendaFreeSpins').textContent='FREE SPIN: '+freeSpins;
- if($('legendaRelicText'))$('legendaRelicText').textContent=relicProgress+'/30 PUSAKA';
- if($('legendaRelicFill'))$('legendaRelicFill').style.width=Math.min(100,relicProgress/30*100)+'%';
+ if($('legendaRelicText'))$('legendaRelicText').textContent=relicProgress+'/50 PUSAKA';
+ if($('legendaRelicFill'))$('legendaRelicFill').style.width=Math.min(100,relicProgress/50*100)+'%';
  if($('legendaBetMinus'))$('legendaBetMinus').disabled=busy||bet<=bets[0];
  if($('legendaBetPlus'))$('legendaBetPlus').disabled=busy||bet>=bets[bets.length-1];
  if($('legendaSpin'))$('legendaSpin').disabled=busy||(freeSpins===0&&Number(app()?.balance||0)<bet);
@@ -101,8 +101,8 @@ async function spin(){
    $('legendaBalanceValue').textContent=money(data.balance);
    $('legendaLastBet').textContent=money(data.bet);
    $('legendaFreeSpins').textContent='FREE SPIN: '+freeSpins;
-   $('legendaRelicText').textContent=relicProgress+'/30 PUSAKA';
-   $('legendaRelicFill').style.width=Math.min(100,relicProgress/30*100)+'%';
+   $('legendaRelicText').textContent=relicProgress+'/50 PUSAKA';
+   $('legendaRelicFill').style.width=Math.min(100,relicProgress/50*100)+'%';
    if(freeSpins>0){await delay(turbo?150:550)}
   }while(freeSpins>0);
   await window.dominoApp.refreshAccount();
