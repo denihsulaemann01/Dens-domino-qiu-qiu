@@ -7,7 +7,7 @@ const symbols={
  RELIC:{image:'pusaka.png',name:'PUSAKA'},CHEST:{image:'peti-harta.png',name:'PETI HARTA'},Keris:{image:'keris.png',name:'KERIS'},
  Wayang:{image:'wayang.png',name:'WAYANG'},Batik:{image:'batik.png',name:'BATIK'}
 };
-const symbolImage=sym=>'<img src="assets/legenda-nusantara/'+sym.image+'" alt="'+sym.name+'" loading="eager" draggable="false"><small>'+sym.name+'</small>';
+const symbolImage=sym=>'<img src="assets/legenda-nusantara/'+sym.image+'" alt="" loading="eager" draggable="false">';
 const bets=[100,500,2000,5000,10000,100000,300000,500000];
 let bet=100,busy=false,turbo=false,freeSpins=0,relicProgress=0;
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
