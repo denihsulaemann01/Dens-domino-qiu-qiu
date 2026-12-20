@@ -72,7 +72,7 @@ async function animateWin(payout,multiplier,previousFreeSpins,nextFreeSpins,disp
   });
  }
  const tiers=[1,2,3,5];
- if(Number(payout)>0){
+ if(Number(payout)>0){slotSound('win');
   for(const tier of tiers){
    document.querySelectorAll('.mahjong-multipliers [data-multiplier]').forEach(el=>el.classList.toggle('rolling',Number(el.dataset.multiplier)===tier));
    await delay(turbo?65:115);
@@ -139,11 +139,19 @@ async function loadState(){
  const {data,error}=await s.client.from('mahjong_player_state').select('free_spins').eq('user_id',s.user.id).maybeSingle();
  if(!error){freeSpins=Number(data?.free_spins||0);updateControls()}
 }
+const audioContext=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{const c=window.__vexaloraAudio||(window.__vexaloraAudio=new C());if(c.state==='suspended')c.resume();return c}catch(e){return null}};
+function slotSound(kind,index=0){
+ const c=audioContext();if(!c)return;
+ const now=c.currentTime,osc=c.createOscillator(),gain=c.createGain();
+ osc.connect(gain);gain.connect(c.destination);
+ if(kind==='spin'){osc.type='sawtooth';osc.frequency.setValueAtTime(240,now);osc.frequency.exponentialRampToValueAtTime(75,now+.72);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.055,now+.06);gain.gain.exponentialRampToValueAtTime(.0001,now+.76);osc.start(now);osc.stop(now+.78);}
+ else{osc.type='sine';const win=kind==='win';osc.frequency.setValueAtTime(win?660:420+index*55,now);osc.frequency.exponentialRampToValueAtTime(win?990:260+index*35,now+(win?.24:.12));gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(win?.09:.055,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+(win?.34:.16));osc.start(now);osc.stop(now+(win?.36:.18));}
+}
 function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 async function animateReels(finalGrid){
  if(!Array.isArray(finalGrid)||!finalGrid.length)return;
  const rows=finalGrid.length,cols=finalGrid[0].length,el=$('mahjongGrid');
- if(!el)return;
+ if(!el)return;slotSound('spin');
  let cells=Array.from(el.children);
  if(cells.length!==rows*cols){paintIdleGrid();cells=Array.from(el.children);}
  const pool=Object.keys(symbols);
@@ -169,7 +177,7 @@ async function animateReels(finalGrid){
     setTileVisual(cell,sym);cell.title=sym;
     cell.className='mahjong-cell reel-settle'+(sym==='WILD'?' wild':sym==='SCATTER'?' scatter':'');
    });
-   resolve();
+   slotSound('stop',col);resolve();
   },baseDuration+col*stagger);
  }));
  await Promise.all(reels);
