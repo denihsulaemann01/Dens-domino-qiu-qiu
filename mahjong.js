@@ -104,7 +104,7 @@ async function animateWin(payout,multiplier,previousFreeSpins,nextFreeSpins,disp
  await delay(turbo?80:280);
  if(grid){grid.classList.remove('celebrating');grid.querySelectorAll('.wild-glow').forEach(el=>el.classList.remove('wild-glow'));}
 }
-function showBalance(n){$('mahjongBalance').textContent='Saldo: '+money(n)+' chip';if($('mahjongBalanceValue'))$('mahjongBalanceValue').textContent=money(n)}
+function showBalance(n){const admin=app()?.role==='admin';$('mahjongBalance').textContent=admin?'Saldo: ∞ (Admin)':'Saldo: '+money(n)+' chip';if($('mahjongBalanceValue'))$('mahjongBalanceValue').textContent=admin?'∞':money(n)}
 function updateControls(){
  const s=app(),balance=Number(s?.balance||0);
  if($('mahjongBet'))$('mahjongBet').textContent=money(bet);
@@ -114,7 +114,7 @@ function updateControls(){
  if($('betPlus'))$('betPlus').disabled=busy||bet>=500000;
  document.querySelectorAll('[data-bet-option]').forEach(el=>el.classList.toggle('selected',Number(el.dataset.betOption)===bet));
  if($('mahjongSpin')){
-  $('mahjongSpin').disabled=busy||(freeSpins===0&&balance<bet);
+  $('mahjongSpin').disabled=busy||(s?.role!=='admin'&&freeSpins===0&&balance<bet);
   $('mahjongSpin').textContent=busy?'MEMUTAR...':freeSpins>0?'FREE SPIN':'SPIN';
  }
  if($('mahjongTurbo'))$('mahjongTurbo').textContent='TURBO: '+(turbo?'ON':'OFF');
@@ -128,7 +128,7 @@ function paintIdleGrid(){
 function openGame(){
  const s=app();
  if(!s?.user){window.dominoApp?.toast('Silakan login terlebih dahulu.');return}
- if(s.role!=='player'){window.dominoApp?.toast('Akun admin tidak dapat bermain.');return}
+ 
   if(Number(s.xp||0)<700){window.dominoApp?.toast('Mahjong terkunci. Mainkan Domino Gaple sampai Level 7 (700 XP).');return}
  $('homeView').classList.add('hidden');$('gameView').classList.add('hidden');$('mahjongView').classList.remove('hidden');
  if(!lastGrid)paintIdleGrid();
@@ -180,7 +180,7 @@ async function animateReels(finalGrid){
 async function spin(){
  const s=app();
  if(busy||!s?.user||!s.client)return;
- if(freeSpins===0&&Number(s.balance)<bet){window.dominoApp?.toast('Chip tidak cukup.');return}
+ if(s.role!=='admin'&&freeSpins===0&&Number(s.balance)<bet){window.dominoApp?.toast('Chip tidak cukup.');return}
  busy=true;freeSpinSummary=false;if(freeSpins===0){freeSpinTotal=0;if($('mahjongWin'))$('mahjongWin').textContent='0.00';if($('mahjongWinValue'))$('mahjongWinValue').textContent='0.00';}updateControls();
  const batch={spins:0,wins:0,losses:0,total:0,bestMultiplier:0,usedFree:false};
  try{
