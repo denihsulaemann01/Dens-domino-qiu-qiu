@@ -696,3 +696,56 @@ body.spaceman-open #homeView,body.spaceman-open #mahjongView,body.spaceman-open 
  .space-control-dock{grid-template-columns:94px 1fr 1fr;gap:5px}
  .space-start-button,.space-cash-button,.space-cash-half{font-size:8px}
 }
+
+/* Mobile-only Space Man layout: stacked controls, no overlapping panels */
+@media (max-width:760px){
+ body.spaceman-open{overflow:hidden}
+ body.spaceman-open .app-shell{height:100dvh;min-height:0;padding:0}
+ .spaceman-view{height:100dvh;min-height:0}
+ .space-topbar{height:58px;flex-basis:58px;padding:7px 12px}
+ .space-stage{height:calc(100dvh - 58px);flex:1;min-height:0;overflow:hidden}
+ .space-stage-status{top:12px;z-index:5}
+ .space-moon{top:12%;width:clamp(105px,29vw,132px)}
+ .space-moon span{font-size:clamp(31px,9vw,39px)}
+ .space-stage-message{top:31%;max-width:78%;white-space:normal;text-align:center;line-height:1.35;font-size:10px}
+ .space-history{left:10px;top:7%;width:42%;height:105px;min-height:0;padding:9px;overflow:hidden}
+ .space-history .space-panel-title{font-size:9px}
+ .space-history #spacemanHistory{max-height:65px;margin-top:6px}
+ .space-history-item{padding:5px 6px;font-size:8px}
+ .space-astronaut{font-size:clamp(54px,16vw,72px)}
+ .space-player-panel{right:10px;left:auto;top:43%;bottom:auto;width:43%;max-height:112px;padding:8px;overflow:hidden}
+ .space-player-panel .space-panel-title{font-size:7px;letter-spacing:.3px}
+ .space-player-row{grid-template-columns:1fr 1fr;padding:8px 0 5px;gap:4px;font-size:8px}
+ .space-player-foot{padding-top:5px;font-size:8px}
+ .space-auto-panel{left:10px;right:auto;top:43%;bottom:auto;width:43%;padding:8px;max-height:112px;overflow:hidden}
+ .space-auto-row{min-height:43px;gap:4px}
+ .space-auto-row label{font-size:8px;line-height:1.15;gap:5px}
+ .space-switch{flex:0 0 30px;width:30px;height:18px}
+ .space-switch:after{width:12px;height:12px}
+ .space-auto-row input:checked+.space-switch:after{left:15px}
+ .space-auto-value{font-size:8px}
+ .space-auto-value input{width:42px;height:26px;font-size:9px;padding:3px}
+ .space-control-dock{position:absolute;left:10px;right:10px;bottom:13px;transform:none;width:auto;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:48px 50px 50px 15px;gap:6px}
+ .space-bet-box{grid-column:1/-1;grid-row:auto;display:flex;align-items:center;justify-content:space-between;padding:5px 9px;min-width:0}
+ .space-bet-box label{font-size:9px}
+ .space-bet-stepper{width:65%;justify-content:flex-end}
+ .space-bet-stepper button{height:34px;width:34px;flex:0 0 34px}
+ .space-bet-stepper input{height:34px;max-width:120px;font-size:13px}
+ .space-start-button{grid-column:1/-1;grid-row:auto;min-height:50px;border-radius:12px;font-size:12px}
+ .space-cash-button{grid-column:1;grid-row:auto;min-height:50px;border-radius:12px;font-size:10px}
+ .space-cash-half{grid-column:2;grid-row:auto;min-height:50px;border-radius:12px;font-size:10px}
+ .space-control-hint{grid-column:1/-1;grid-row:auto;font-size:8px;line-height:15px}
+ .space-balance{position:absolute;left:10px;right:10px;bottom:198px;display:flex;justify-content:flex-start;gap:5px;padding:6px 9px;font-size:9px;z-index:8}
+ .space-total-bet{margin-left:auto}
+ .space-history-ticker{display:none}
+}
+@media(max-width:390px){
+ .space-history{width:42%;height:98px}
+ .space-player-panel,.space-auto-panel{top:42%;width:43%;max-height:108px}
+ .space-auto-row{min-height:40px}
+ .space-auto-row label{font-size:7px}
+ .space-control-dock{grid-template-rows:46px 48px 48px 14px;gap:5px;bottom:10px}
+ .space-bet-box{padding:4px 7px}
+ .space-bet-stepper{width:68%}
+ .space-balance{bottom:187px}
+}
