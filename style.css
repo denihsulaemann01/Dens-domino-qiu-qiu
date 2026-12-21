@@ -865,4 +865,5 @@ body.spaceman-open #homeView,body.spaceman-open #mahjongView,body.spaceman-open 
 .candy-result{min-height:20px;font-weight:800;letter-spacing:.35px}
 .candy-tile{overflow:hidden}
 .candy-tile span{display:block;line-height:1.1;user-select:none}
-@media(prefers-reduced-motion:reduce){.candy-tile,.candy-grid,.candy-spin{animation:none!important;transition:none!important}}
+.candy-grid.rolling .candy-tile span{animation:candySymbolFlow .22s ease-in-out infinite alternate;animation-delay:var(--roll-delay,0ms);will-change:transform,filter}@keyframes candySymbolFlow{from{transform:translate3d(0,-5px,0) scale(.94);filter:blur(1.4px)}to{transform:translate3d(0,5px,0) scale(1.03);filter:blur(.35px)}}.candy-grid.settled .candy-tile{animation:candyDrop .48s cubic-bezier(.16,.78,.22,1.08) both;animation-delay:var(--tile-delay,0ms)}
+@media(prefers-reduced-motion:reduce){.candy-tile,.candy-grid,.candy-grid .candy-tile span,.candy-spin{animation:none!important;transition:none!important}}
