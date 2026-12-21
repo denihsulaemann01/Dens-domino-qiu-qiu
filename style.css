@@ -644,3 +644,55 @@ body.spaceman-open #homeView,body.spaceman-open #mahjongView,body.spaceman-open 
 
 /* Stage state classes */
 .space-stage.flying .space-astronaut{filter:drop-shadow(0 0 18px #ffe9a1);animation:spaceBob .6s ease-in-out infinite alternate}.space-stage.crashed .space-astronaut{opacity:0}.space-stage.crashed .space-explosion{display:block}
+
+/* Space Man: refined cinematic flight and ergonomic HUD */
+.spaceman-view{background:#26005f}
+.space-stage{background:radial-gradient(ellipse at 52% 44%,#6719d2 0%,#4a08a8 42%,#210052 100%)}
+.space-nebula{background:radial-gradient(ellipse at 12% 16%,#bd64ff66,transparent 34%),radial-gradient(ellipse at 88% 70%,#a83aff55,transparent 36%),radial-gradient(ellipse at 52% 52%,#7131d0 0%,#3c078e 58%,#1a034a 100%);animation:nebulaDrift 24s ease-in-out infinite alternate}
+@keyframes nebulaDrift{from{transform:translate3d(-1.5%,0,0) scale(1)}to{transform:translate3d(1.5%,-1%,0) scale(1.06)}}
+.space-stars{opacity:.9;animation:starsTwinkle 4s ease-in-out infinite alternate}
+@keyframes starsTwinkle{from{opacity:.55}to{opacity:1}}
+.space-moon{width:clamp(128px,16vw,215px);background:radial-gradient(circle at 28% 22%,#b9f3ff 0%,#55c9fa 28%,#1584d0 62%,#063d91 100%);box-shadow:inset -20px -24px 36px #03164d99,0 0 45px #62c8ff99,0 0 95px #4a9dff33;animation:moonFloat 6s ease-in-out infinite}
+.space-moon:before{width:19%;height:16%;left:18%;top:24%;box-shadow:36px 49px 0 -7px #064e9d55,-8px 79px 0 -12px #064e9d55}
+.space-moon:after{width:13%;height:13%;right:20%;bottom:24%;box-shadow:-40px -45px 0 -9px #064e9d55}
+@keyframes moonFloat{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)}}
+.space-flight-path path{stroke-width:4;stroke-dasharray:10 13;animation:pathDash 1.1s linear infinite;filter:drop-shadow(0 0 5px #ffc12b)}
+@keyframes pathDash{to{stroke-dashoffset:-46}}
+.space-astronaut{font-size:clamp(66px,8.5vw,104px);transform-origin:50% 55%;will-change:left,top,transform;filter:drop-shadow(0 8px 9px #17002f99) drop-shadow(0 0 16px #ffe7a1)}
+.space-stage.flying .space-astronaut{animation:astronautHover 1.7s ease-in-out infinite;filter:drop-shadow(0 8px 9px #17002f99) drop-shadow(0 0 21px #fff0b4)}
+@keyframes astronautHover{0%,100%{margin-top:0;rotate:-2deg}50%{margin-top:-7px;rotate:3deg}}
+.space-stage.flying:after{content:"";position:absolute;z-index:3;left:var(--rocket-x,48%);top:var(--rocket-y,60%);width:10px;height:48px;border-radius:50%;background:linear-gradient(#fff7b0,#ffb82e,transparent);filter:blur(5px);opacity:.8;pointer-events:none}
+.space-stage-status{padding:7px 13px;border:1px solid #e8caff38;border-radius:20px;background:#27005a55;backdrop-filter:blur(8px)}
+.space-stage-message{padding:7px 13px;border-radius:20px;background:#2500524d;backdrop-filter:blur(8px)}
+.space-history,.space-auto-panel,.space-player-panel{background:linear-gradient(145deg,#8122c7cc,#3c087dcc);border:1px solid #e8c8ff55;box-shadow:0 12px 35px #17003d44,inset 0 1px #fff2;backdrop-filter:blur(14px)}
+.space-panel-title{letter-spacing:1px}
+.space-history-item{background:#26005766;border:1px solid #ffffff0d;border-radius:9px;padding:8px 9px}
+.space-history-item .positive{color:#82ffc0}.space-history-item .negative{color:#ffb2c0}
+.space-auto-panel{padding:10px 13px}.space-auto-row{min-height:42px}
+.space-auto-value input{width:62px;height:29px;font-weight:800;border-radius:8px;background:#26004f;border-color:#d8a8ff88}
+.space-player-panel{padding:13px}.space-player-row{padding:17px 0 10px;border-bottom:1px solid #ffffff18}.space-player-foot{padding-top:10px}
+.space-control-dock{width:min(610px,54vw);grid-template-columns:190px 1fr 1fr;grid-template-rows:54px auto;gap:9px}
+.space-bet-box{border-radius:14px;background:linear-gradient(145deg,#55118fdd,#2b075dcc);border-color:#e3baff77;padding:9px 12px;box-shadow:inset 0 1px #fff2,0 7px 20px #16003955}
+.space-bet-box label{font-size:10px;letter-spacing:1.5px}.space-bet-stepper{gap:7px}.space-bet-stepper button{height:36px;width:36px;border:1px solid #e9c7ff66;background:linear-gradient(#9253c0,#54218a);font-size:25px}.space-bet-stepper input{height:36px;background:#210047;border-color:#d9aaff77;font-size:14px}
+.space-start-button,.space-cash-button,.space-cash-half{border-radius:14px;min-height:54px;transition:transform .15s,filter .15s,box-shadow .15s}
+.space-start-button{background:linear-gradient(180deg,#ffe48a,#e6a52b 58%,#b66a12);box-shadow:0 5px 0 #81440d,0 9px 18px #17003966,inset 0 1px #fff9;font-size:14px}
+.space-cash-button{background:linear-gradient(180deg,#5bffad,#0cc778 58%,#07864e);box-shadow:0 5px 0 #05603b,0 9px 18px #17003966,inset 0 1px #fff9;font-size:12px}
+.space-cash-half{background:linear-gradient(180deg,#72e9d0,#159c91 58%,#08675f);box-shadow:0 5px 0 #064a45,0 9px 18px #17003966,inset 0 1px #fff9;font-size:11px}
+.space-start-button:not(:disabled):active,.space-cash-button:not(:disabled):active,.space-cash-half:not(:disabled):active{transform:translateY(3px);filter:brightness(1.12)}
+.space-control-hint{font-weight:800;letter-spacing:.5px}
+.space-balance{padding:8px 12px;border-radius:10px;background:#26005288;border:1px solid #e2baff33;backdrop-filter:blur(8px)}
+@media(max-width:760px){
+ .space-moon{top:14%;width:112px}.space-moon span{font-size:34px}
+ .space-history{top:16%;width:145px}.space-player-panel{bottom:118px;width:158px}
+ .space-auto-panel{bottom:115px;width:166px}
+ .space-control-dock{bottom:40px;width:calc(100% - 18px);grid-template-columns:minmax(94px,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:52px 17px;gap:7px}
+ .space-bet-box{padding:7px}.space-bet-stepper button{width:28px;height:33px}.space-bet-stepper input{height:33px;font-size:12px}
+ .space-start-button,.space-cash-button,.space-cash-half{min-height:52px;border-radius:12px;font-size:9px}
+ .space-balance{bottom:9px;padding:6px 8px;font-size:9px}
+}
+@media(max-width:390px){
+ .space-history{width:132px}.space-player-panel{width:145px}.space-auto-panel{width:150px}
+ .space-auto-row label{font-size:7px}.space-auto-value input{width:48px}
+ .space-control-dock{grid-template-columns:94px 1fr 1fr;gap:5px}
+ .space-start-button,.space-cash-button,.space-cash-half{font-size:8px}
+}
