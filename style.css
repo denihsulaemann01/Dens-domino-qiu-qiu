@@ -910,3 +910,18 @@ body.spaceman-open #homeView,body.spaceman-open #mahjongView,body.spaceman-open 
 @media (orientation:portrait) and (max-width:900px){
  body.spaceman-open .spaceman-view::after{content:"PUTAR HP KE POSISI LANDSCAPE";position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:28px;text-align:center;font-size:clamp(18px,5vw,25px);font-weight:900;letter-spacing:1px;color:#fff2b0;background:radial-gradient(ellipse at center,#57218a,#10071d 78%);text-shadow:0 3px 16px #000}
 }
+
+/* SPACE MAN — rocket flight, evolving planet and smooth crash */
+.space-stage{--planet-hue:285deg;--rocket-x:8%;--rocket-y:86%;overflow:hidden}
+.space-moon{background:radial-gradient(circle at 32% 27%,hsl(var(--planet-hue) 95% 88%),hsl(var(--planet-hue) 78% 58%) 35%,hsl(calc(var(--planet-hue) + 32deg) 75% 28%) 72%,#090817 100%);border:2px solid hsl(var(--planet-hue) 90% 76% / .8);box-shadow:0 0 28px hsl(var(--planet-hue) 100% 60% / .35),inset -12px -14px 24px #090817aa,inset 8px 7px 18px #fff4;transition:background .5s ease,border-color .5s ease,box-shadow .5s ease}
+.space-moon:before{content:"";position:absolute;inset:12%;border-radius:50%;background:radial-gradient(ellipse at 25% 30%,#ffffff30 0 7%,transparent 8%),radial-gradient(ellipse at 70% 62%,#07051d55 0 10%,transparent 11%),radial-gradient(ellipse at 48% 75%,#ffffff22 0 6%,transparent 7%);opacity:.8;pointer-events:none}
+.space-astronaut{font-size:clamp(48px,8vw,86px);filter:drop-shadow(0 9px 12px #0008);transition:left .18s linear,top .18s linear,filter .25s ease;will-change:left,top,transform}
+.space-stage.flying .space-astronaut{animation:rocketHover 1.15s ease-in-out infinite alternate}
+.space-stage.flying .space-astronaut:after{content:"";position:absolute;left:8%;top:72%;width:36px;height:12px;border-radius:50%;background:linear-gradient(90deg,#ff5b26aa,#ffca4c66,transparent);filter:blur(5px);transform:rotate(24deg);animation:rocketFlame .16s ease-in-out infinite alternate}
+.space-stage.crashed .space-astronaut{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(80deg)!important;filter:blur(9px);transition:opacity .28s ease,transform .65s cubic-bezier(.2,.75,.2,1),filter .45s ease}
+.space-stage.exploding .space-explosion{display:grid;opacity:1;animation:rocketExplosion .85s cubic-bezier(.12,.75,.25,1) both}
+.space-explosion{display:none;place-items:center;position:absolute;left:var(--rocket-x);top:var(--rocket-y);z-index:6;width:clamp(62px,10vh,110px);aspect-ratio:1;border-radius:50%;font-size:clamp(50px,9vh,90px);color:#ffd76a;text-shadow:0 0 18px #ff6b35,0 0 38px #ff3d8c;pointer-events:none}
+@keyframes rocketHover{from{margin-top:-2px}to{margin-top:3px}}
+@keyframes rocketFlame{from{opacity:.45;transform:scaleX(.75) rotate(24deg)}to{opacity:1;transform:scaleX(1.25) rotate(24deg)}}
+@keyframes rocketExplosion{0%{opacity:0;transform:translate(-50%,-50%) scale(.15) rotate(-25deg);filter:blur(8px)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(8deg);filter:blur(0)}70%{opacity:.85;transform:translate(-50%,-50%) scale(1.55)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.1)}}
+@media(prefers-reduced-motion:reduce){.space-astronaut,.space-moon,.space-explosion{animation:none!important;transition:none!important}}
