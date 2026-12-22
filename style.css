@@ -867,3 +867,46 @@ body.spaceman-open #homeView,body.spaceman-open #mahjongView,body.spaceman-open 
 .candy-tile span{display:block;line-height:1.1;user-select:none}
 .candy-grid.rolling .candy-tile span{animation:candySymbolFlow .22s ease-in-out infinite alternate;animation-delay:var(--roll-delay,0ms);will-change:transform,filter}@keyframes candySymbolFlow{from{transform:translate3d(0,-5px,0) scale(.94);filter:blur(1.4px)}to{transform:translate3d(0,5px,0) scale(1.03);filter:blur(.35px)}}.candy-grid.settled .candy-tile{animation:candyDrop .48s cubic-bezier(.16,.78,.22,1.08) both;animation-delay:var(--tile-delay,0ms)}
 @media(prefers-reduced-motion:reduce){.candy-tile,.candy-grid,.candy-grid .candy-tile span,.candy-spin{animation:none!important;transition:none!important}}
+
+
+/* SPACE MAN — dedicated landscape play mode on phones */
+@media (orientation:landscape) and (max-height:620px) and (max-width:1100px){
+ body.spaceman-open{overflow:hidden}
+ body.spaceman-open .app-shell{height:100dvh;min-height:0;padding:0;max-width:none}
+ body.spaceman-open .spaceman-view{height:100dvh;min-height:0;display:flex;flex-direction:column;padding:0}
+ body.spaceman-open .space-topbar{height:48px;min-height:48px;flex:0 0 48px;padding:4px 12px}
+ body.spaceman-open .space-brand strong{font-size:14px}
+ body.spaceman-open .space-brand small{font-size:7px}
+ body.spaceman-open .space-stage{height:calc(100dvh - 48px);min-height:0;flex:1;overflow:hidden}
+ body.spaceman-open .space-flight-path{inset:5% 17% 7% 14%;width:72%;height:88%;z-index:2}
+ body.spaceman-open .space-moon{top:18%;left:57%;width:clamp(90px,16vh,132px);z-index:3}
+ body.spaceman-open .space-moon span{font-size:clamp(25px,5vh,38px)}
+ body.spaceman-open .space-astronaut{font-size:clamp(48px,11vh,72px);z-index:4}
+ body.spaceman-open .space-stage-status{top:8px;left:50%;transform:translateX(-50%);font-size:9px;z-index:9;white-space:nowrap}
+ body.spaceman-open .space-stage-message{display:none}
+ body.spaceman-open .space-history{top:48px;left:10px;right:auto;bottom:auto;width:clamp(135px,20vw,190px);height:100px;max-height:100px;padding:7px;z-index:7}
+ body.spaceman-open .space-history .space-panel-title{font-size:8px}
+ body.spaceman-open .space-history #spacemanHistory{max-height:68px;overflow:hidden}
+ body.spaceman-open .space-history-item{padding:4px 5px;font-size:7px}
+ body.spaceman-open .space-auto-panel{top:48px;right:10px;left:auto;bottom:auto;width:clamp(155px,22vw,205px);height:100px;max-height:100px;padding:7px;z-index:7}
+ body.spaceman-open .space-auto-row{min-height:42px;height:42px}
+ body.spaceman-open .space-player-panel{left:10px;right:auto;top:auto;bottom:116px;width:clamp(220px,30vw,310px);height:48px;max-height:48px;padding:5px 8px;z-index:7}
+ body.spaceman-open .space-player-panel .space-panel-title{font-size:7px}
+ body.spaceman-open .space-player-row{display:grid;grid-template-columns:1.3fr .8fr .8fr .8fr;padding:3px 0 0;font-size:8px}
+ body.spaceman-open .space-player-foot{display:none}
+ body.spaceman-open .space-balance{left:10px;right:auto;bottom:73px;height:28px;padding:5px 9px;z-index:8;font-size:9px}
+ body.spaceman-open .space-control-dock{left:auto;right:10px;bottom:10px;transform:none;width:clamp(245px,35vw,330px);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:38px 44px 44px;gap:5px;z-index:10}
+ body.spaceman-open .space-bet-box{grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:space-between;padding:4px 7px}
+ body.spaceman-open .space-bet-box label{font-size:8px}
+ body.spaceman-open .space-bet-stepper{width:72%;gap:4px}
+ body.spaceman-open .space-bet-stepper button{width:28px;height:29px;flex:0 0 28px;font-size:19px}
+ body.spaceman-open .space-bet-stepper input{height:29px;font-size:11px}
+ body.spaceman-open .space-start-button{grid-column:1/-1;grid-row:2;min-height:44px;font-size:11px}
+ body.spaceman-open .space-cash-button{grid-column:1;grid-row:3;min-height:44px;font-size:9px}
+ body.spaceman-open .space-cash-half{grid-column:2;grid-row:3;min-height:44px;font-size:9px}
+ body.spaceman-open .space-control-hint{display:none}
+ body.spaceman-open .space-history-ticker{display:none}
+}
+@media (orientation:portrait) and (max-width:900px){
+ body.spaceman-open .spaceman-view::after{content:"PUTAR HP KE POSISI LANDSCAPE";position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:28px;text-align:center;font-size:clamp(18px,5vw,25px);font-weight:900;letter-spacing:1px;color:#fff2b0;background:radial-gradient(ellipse at center,#57218a,#10071d 78%);text-shadow:0 3px 16px #000}
+}
