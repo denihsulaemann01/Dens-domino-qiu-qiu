@@ -941,3 +941,9 @@ body.spaceman-open #homeView,body.spaceman-open #mahjongView,body.spaceman-open 
 .redeem-code-item small{font-size:10px;color:#bca9cf}
 .redeem-code-item span{font-size:10px;color:#f3d68b;white-space:nowrap}
 @media(max-width:520px){.redeem-date-grid{grid-template-columns:1fr}.redeem-code-item{align-items:flex-start;flex-direction:column}}
+
+/* Direct admin actions and dual-reward redeem */
+.admin-direct-panel{margin:12px 0;padding:16px;border:1px solid #60417d;border-radius:16px;background:linear-gradient(145deg,#1b102b,#100b1b);color:#f7edff}
+.admin-direct-panel form{display:grid;gap:10px}
+.admin-direct-panel label{font-size:12px;color:#c9b8dc;font-weight:700}
+.admin-direct-panel input{width:100%;min-width:0;padding:12px;border:1px solid #59416e;border-radius:9px;background:#0c0814;color:#fff}
