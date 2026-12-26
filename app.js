@@ -220,7 +220,7 @@ function canPlay(){
 }
 async function refreshAccount(user){
   if(!user){
-    state.user=null;state.profile=null;state.balance=0;state.role=null;state.xp=0;$("adminXpPanel")?.classList.add("hidden");
+    state.user=null;state.profile=null;state.balance=0;state.role=null;state.xp=0;$("adminXpPanel")?.classList.add("hidden");$("adminMenuButton")?.classList.add("hidden");$("claimCodeMenuButton")?.classList.add("hidden");
     $("authPanel").classList.remove("hidden");$("accountPanel").classList.add("hidden");$("gamePicker").classList.add("hidden");$("lobbyPanel").classList.add("hidden");$("logoutButton").classList.add("hidden");document.body.classList.remove("logged-in");
     return;
   }
@@ -243,6 +243,8 @@ async function refreshAccount(user){
   $("gamePicker").classList.remove("hidden");$("lobbyPanel").classList.add("hidden");$("logoutButton").classList.remove("hidden");document.body.classList.add("logged-in");
   await refreshChipHistory();
   if(profile.role==="admin")await loadAdminXpPlayers();else $("adminXpPanel")?.classList.add("hidden");
+  $("adminMenuButton")?.classList.toggle("hidden",profile.role!=="admin");
+  $("claimCodeMenuButton")?.classList.toggle("hidden",profile.role!=="player");
   setConnection(true,"Login: "+profile.username);
 }
 
@@ -287,14 +289,15 @@ async function refreshChipHistory(){
   const el=$("chipHistory");
   if(!state.user){el.innerHTML='<p class="hint">Belum ada riwayat.</p>';return;}
   const {data,error}=await state.client.from("chip_transactions")
-    .select("id,kind,from_user,to_user,amount,created_at")
+    .select("id,kind,from_user,to_user,amount,created_at,note")
     .or(`from_user.eq.${state.user.id},to_user.eq.${state.user.id}`)
     .order("created_at",{ascending:false}).limit(20);
   if(error){el.innerHTML='<p class="hint">Riwayat belum dapat dimuat.</p>';return;}
   if(!data||data.length===0){el.innerHTML='<p class="hint">Belum ada transaksi chip.</p>';return;}
   el.innerHTML=data.map(tx=>{
     const incoming=tx.to_user===state.user.id;
-    const label=incoming?"Chip masuk":"Chip keluar";
+    const labels={redeem_code:"Claim Code"+(tx.note&&String(tx.note).includes(":")?": "+String(tx.note).split(":").slice(1).join(":").trim():""),mahjong_win:"Win Mahjong Ways",mahjong_entry:"Bet Mahjong Ways",legenda_win:"Win Legenda Nusantara",legenda_entry:"Bet Legenda Nusantara",candy_rush_win:"Win Sweet Bonanza",candy_rush_entry:"Bet Sweet Bonanza",spaceman_entry:"Bet Space Man",gaple_entry:"Bet Domino Gaple",gaple_win:"Win Domino Gaple",game_win:"Win Game",game_loss:"Lose Game",game_refund:"Refund Game",welcome_bonus:"Bonus Selamat Datang",admin_credit:"Chip dari Admin",admin_debit:"Chip oleh Admin",player_transfer:"Transfer Chip"};
+    const label=labels[tx.kind]||(incoming?"Chip masuk":"Chip keluar");
     const date=new Date(tx.created_at).toLocaleString("id-ID",{dateStyle:"short",timeStyle:"short"});
     const sign=incoming?"+":"−";
     return `<div class="history-item"><div><strong>${label}</strong><small>${date}</small></div><b class="${incoming?"history-in":"history-out"}">${sign}${Number(tx.amount).toLocaleString("id-ID")}</b></div>`;
@@ -405,6 +408,50 @@ $("logoutButton").addEventListener("click",async()=>{
 
 $("railMenuButton")?.addEventListener("click",()=> $("menuToggle")?.click());
 
+
+// --- REDEEM CODE ---
+function localDateTimeToISO(value){const d=new Date(value);return Number.isNaN(d.getTime())?null:d.toISOString()}
+async function loadRedeemCodes(){
+ const el=$("redeemCodesList");if(!el||state.role!=="admin")return;
+ el.innerHTML='<p class="hint">Memuat kode redeem...</p>';
+ const {data,error}=await state.client.rpc("admin_list_redeem_codes");
+ if(error){el.innerHTML='<p class="hint">Gagal memuat: '+escapeHtml(error.message)+'</p>';return}
+ if(!data?.length){el.innerHTML='<p class="hint">Belum ada kode redeem.</p>';return}
+ el.innerHTML=data.map(c=>{
+  const start=new Date(c.starts_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});
+  const end=new Date(c.expires_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});
+  const status=!c.is_active?"Nonaktif":Date.now()<new Date(c.starts_at).getTime()?"Belum aktif":Date.now()>=new Date(c.expires_at).getTime()?"Kedaluwarsa":"Aktif";
+  return '<article class="redeem-code-item"><div><b>'+escapeHtml(c.code)+'</b><small>'+Number(c.reward_amount).toLocaleString("id-ID")+' '+(c.reward_type==="chip"?"Chip":"XP")+' • Diklaim '+Number(c.claim_count||0)+' kali</small><small>'+start+' s/d '+end+'</small></div><span>'+status+'</span></article>';
+ }).join("");
+}
+$("createRedeemForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();if(state.role!=="admin"){toast("Khusus admin.");return}
+ const form=e.currentTarget,code=form.elements.code.value.trim().toUpperCase(),type=form.elements.reward_type.value,amount=Number(form.elements.reward_amount.value);
+ const starts=localDateTimeToISO(form.elements.starts_at.value),expires=localDateTimeToISO(form.elements.expires_at.value);
+ if(!/^[A-Z0-9_-]{3,40}$/.test(code)){toast("Kode harus 3–40 karakter: huruf, angka, - atau _.");return}
+ if(!Number.isSafeInteger(amount)||amount<=0){toast("Jumlah hadiah tidak valid.");return}
+ if(!starts||!expires||new Date(expires)<=new Date(starts)){toast("Tanggal akhir harus setelah tanggal mulai.");return}
+ const btn=$("createRedeemButton");btn.disabled=true;btn.textContent="Membuat...";
+ const {error}=await state.client.rpc("admin_create_redeem_code",{p_code:code,p_reward_type:type,p_reward_amount:amount,p_starts_at:starts,p_expires_at:expires});
+ btn.disabled=false;btn.textContent="Buat kode redeem";
+ if(error){toast("Gagal membuat kode: "+error.message);return}
+ form.reset();toast("Kode redeem berhasil dibuat: "+code);await loadRedeemCodes();
+});
+$("claimRedeemForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();if(state.role!=="player"){toast("Claim Code hanya untuk player.");return}
+ const form=e.currentTarget,code=form.elements.code.value.trim().toUpperCase(),btn=$("claimRedeemButton");
+ if(!code){toast("Masukkan kode redeem.");return}
+ btn.disabled=true;btn.textContent="Memeriksa...";
+ const {data,error}=await state.client.rpc("claim_redeem_code",{p_code:code});
+ btn.disabled=false;btn.textContent="Klaim hadiah";
+ if(error){toast(error.message);return}
+ form.reset();toast("Berhasil klaim "+Number(data.reward_amount).toLocaleString("id-ID")+" "+(data.reward_type==="chip"?"chip":"XP")+"!");
+ if(data.reward_type==="chip"){await refreshAccount(state.user);await refreshChipHistory()}
+ else{const {data:p}=await state.client.from("profiles").select("username,role,player_id,xp").eq("id",state.user.id).single();if(p){state.xp=Number(p.xp||0);updateLevelDisplay()}}
+});
+$("refreshRedeemCodes")?.addEventListener("click",loadRedeemCodes);
+document.addEventListener("click",e=>{if(e.target.closest('[data-menu-page="admin"]'))loadRedeemCodes()});
+
 /* MENU CEPAT, TEMAN, DAN UNDANGAN ROOM */
 (()=>{
  const menu=$("quickMenu"),toggle=$("menuToggle");
@@ -413,6 +460,7 @@ $("railMenuButton")?.addEventListener("click",()=> $("menuToggle")?.click());
  if(transferBox&&transfer)transfer.appendChild(transferBox);
  if(friendsBox&&friendsSlot)friendsSlot.appendChild(friendsBox);
  if(historyBox&&historySlot)historySlot.appendChild(historyBox);
+  const adminPanel=$("adminXpPanel"),adminSlot=$("adminToolsSlot");if(adminPanel&&adminSlot)adminSlot.appendChild(adminPanel);
  const options=$("menuOptions"); function showMenuOptions(){options.classList.remove("hidden");menu.querySelectorAll(".menu-page").forEach(p=>p.classList.add("hidden"))}
  document.addEventListener("click",e=>{const b=e.target.closest("[data-menu-page]");if(!b)return;options.classList.add("hidden");menu.classList.remove("hidden");menu.querySelectorAll(".menu-page").forEach(p=>p.classList.add("hidden"));$("menuPage-"+b.dataset.menuPage)?.classList.remove("hidden")});
  menu?.querySelectorAll(".menu-back").forEach(b=>b.addEventListener("click",showMenuOptions));
