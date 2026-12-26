@@ -428,7 +428,7 @@ $("createRedeemForm")?.addEventListener("submit",async e=>{
  e.preventDefault();if(state.role!=="admin"){toast("Khusus admin.");return}
  const form=e.currentTarget,code=form.elements.code.value.trim().toUpperCase(),type=form.elements.reward_type.value,amount=Number(form.elements.reward_amount.value);
  const starts=localDateTimeToISO(form.elements.starts_at.value),expires=localDateTimeToISO(form.elements.expires_at.value);
- if(!/^[A-Z0-9_-]{3,40}$/.test(code)){toast("Kode harus 3–40 karakter: huruf, angka, - atau _.");return}
+ if(!/^[A-Z0-9_-]{3,32}$/.test(code)){toast("Kode harus 3–40 karakter: huruf, angka, - atau _.");return}
  if(!Number.isSafeInteger(amount)||amount<=0){toast("Jumlah hadiah tidak valid.");return}
  if(!starts||!expires||new Date(expires)<=new Date(starts)){toast("Tanggal akhir harus setelah tanggal mulai.");return}
  const btn=$("createRedeemButton");btn.disabled=true;btn.textContent="Membuat...";
