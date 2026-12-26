@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const app=()=>window.dominoApp?.getState?.();
 let bet=100,busy=false,turbo=false,lastGrid=null,freeSpins=0,freeSpinTotal=0,freeSpinSummary=false;
 const betOptions=[100,500,2000,5000,10000,100000,300000,500000];
-const symbols={"CHARACTER_1":"一萬","BAMBOO_1":"🎋一","CIRCLE_1":"●","CHARACTER_2":"二萬","BAMBOO_2":"🎋二","CIRCLE_2":"●●","CHARACTER_3":"三萬","BAMBOO_3":"🎋三","CIRCLE_3":"●●●","CHARACTER_4":"四萬","BAMBOO_4":"🎋四","CIRCLE_4":"●●●●","CHARACTER_5":"五萬","BAMBOO_5":"🎋五","CIRCLE_5":"●●●●●","CHARACTER_6":"六萬","BAMBOO_6":"🎋六","CIRCLE_6":"●●●●●●","CHARACTER_7":"七萬","BAMBOO_7":"🎋七","CIRCLE_7":"●●●●●●●","CHARACTER_8":"八萬","BAMBOO_8":"🎋八","CIRCLE_8":"●●●●●●●●","CHARACTER_9":"九萬","BAMBOO_9":"🎋九","CIRCLE_9":"●●●●●●●●●","WIND_EAST":"東","WIND_SOUTH":"南","WIND_WEST":"西","WIND_NORTH":"北","DRAGON_RED":"中","DRAGON_GREEN":"發","DRAGON_WHITE":"白","FLOWER_PLUM":"🌸","FLOWER_ORCHID":"蘭","FLOWER_CHRYSANTHEMUM":"菊","FLOWER_BAMBOO":"竹","SEASON_SPRING":"春","SEASON_SUMMER":"夏","SEASON_AUTUMN":"秋","SEASON_WINTER":"冬","WILD":"⭐","SCATTER":"🌺"};
+const symbols={"CHARACTER_1":"一萬","BAMBOO_1":"一索","CIRCLE_1":"●","CHARACTER_2":"二萬","BAMBOO_2":"二索","CIRCLE_2":"●●","CHARACTER_3":"三萬","BAMBOO_3":"三索","CIRCLE_3":"●●●","CHARACTER_4":"四萬","BAMBOO_4":"四索","CIRCLE_4":"●●●●","CHARACTER_5":"五萬","BAMBOO_5":"五索","CIRCLE_5":"●●●●●","CHARACTER_6":"六萬","BAMBOO_6":"六索","CIRCLE_6":"●●●●●●","CHARACTER_7":"七萬","BAMBOO_7":"七索","CIRCLE_7":"●●●●●●●","CHARACTER_8":"八萬","BAMBOO_8":"八索","CIRCLE_8":"●●●●●●●●","CHARACTER_9":"九萬","BAMBOO_9":"九索","CIRCLE_9":"●●●●●●●●●","WIND_EAST":"東","WIND_SOUTH":"南","WIND_WEST":"西","WIND_NORTH":"北","DRAGON_RED":"中","DRAGON_GREEN":"發","DRAGON_WHITE":"白","FLOWER_PLUM":"梅","FLOWER_ORCHID":"蘭","FLOWER_CHRYSANTHEMUM":"菊","FLOWER_BAMBOO":"竹","SEASON_SPRING":"春","SEASON_SUMMER":"夏","SEASON_AUTUMN":"秋","SEASON_WINTER":"冬","WILD":"萬","SCATTER":"蓮"};
 const money=n=>Number(n||0).toLocaleString('id-ID');
 function setTileVisual(cell,sym){
  const parts=sym.split('_'),kind=parts[0],n=Number(parts[1])||0;
@@ -167,9 +167,9 @@ async function animateReels(finalGrid){
  if(cells.length!==rows*cols){paintIdleGrid();cells=Array.from(el.children);}
  const pool=Object.keys(symbols);
  const fast=turbo;
- const tickMs=fast?42:58;
- const baseDuration=fast?520:980;
- const stagger=fast?105:165;
+ const tickMs=fast?55:95;
+ const baseDuration=fast?850:1850;
+ const stagger=fast?190:360;
  el.classList.add('spinning');
  const reels=Array.from({length:cols},(_,col)=>new Promise(resolve=>{
   const reelCells=Array.from({length:rows},(_,row)=>cells[row*cols+col]).filter(Boolean);
@@ -198,7 +198,8 @@ async function animateReels(finalGrid){
 }
 async function spin(){
  const s=app();
- if(busy||!s?.user||!s.client)return;
+ if(busy||window.__vexaloraMahjongSpinLock||!s?.user||!s.client)return;
+ window.__vexaloraMahjongSpinLock=true;
  if(s.role!=='admin'&&freeSpins===0&&Number(s.balance)<bet){window.dominoApp?.toast('Chip tidak cukup.');return}
  busy=true;freeSpinSummary=false;if(freeSpins===0){freeSpinTotal=0;if($('mahjongWin'))$('mahjongWin').textContent='0.00';if($('mahjongWinValue'))$('mahjongWinValue').textContent='0.00';}updateControls();
  const batch={spins:0,wins:0,losses:0,total:0,bestMultiplier:0,usedFree:false};
@@ -248,7 +249,7 @@ async function spin(){
   $('mahjongStatus').textContent='Spin gagal';
   $('mahjongResult').textContent=e.message||'Terjadi kesalahan.';
   window.dominoApp?.toast('Spin gagal: '+(e.message||'coba lagi'));
- }finally{busy=false;updateControls();}
+ }finally{busy=false;window.__vexaloraMahjongSpinLock=false;updateControls();}
 }
 $('openMahjongCard')?.addEventListener('click',openGame);
 $('backMahjong')?.addEventListener('click',()=>{$('mahjongView').classList.add('hidden');$('homeView').classList.remove('hidden')});
@@ -257,6 +258,6 @@ $('betPlus')?.addEventListener('click',()=>{if(!busy){bet=betOptions.find(v=>v>b
 $('mahjongBetInput')?.addEventListener('input',e=>{const raw=e.target.value.replace(/[^0-9]/g,'');if(raw==='')return;const n=Math.min(500000,Math.max(100,Number(raw)));bet=n;updateControls()});
 $('mahjongBetInput')?.addEventListener('change',e=>{const n=Number(e.target.value);bet=Number.isFinite(n)?Math.min(500000,Math.max(100,Math.floor(n))):100;updateControls()});
 
-$('mahjongSpin')?.addEventListener('click',spin);
+$('mahjongSpin')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();if(window.__vexaloraMahjongSpinLock)return;spin();},{capture:true});
 $('mahjongTurbo')?.addEventListener('click',()=>{turbo=!turbo;updateControls()});
 })();
