@@ -428,9 +428,10 @@ $("claimRedeemForm")?.addEventListener("submit",async e=>{
  const {data,error}=await state.client.rpc("claim_redeem_code",{p_code:code});
  btn.disabled=false;btn.textContent="Klaim hadiah";
  if(error){toast(error.message);return}
- form.reset();toast("Berhasil klaim "+Number(data.reward_amount).toLocaleString("id-ID")+" "+(data.reward_type==="chip"?"chip":"XP")+"!");
- if(data.reward_type==="chip"){await refreshAccount(state.user);await refreshChipHistory()}
- else{const {data:p}=await state.client.from("profiles").select("username,role,player_id,xp").eq("id",state.user.id).single();if(p){state.xp=Number(p.xp||0);updateLevelDisplay()}}
+ const rewards=[];if(Number(data.chip_amount)>0)rewards.push(Number(data.chip_amount).toLocaleString("id-ID")+" chip");if(Number(data.xp_amount)>0)rewards.push(Number(data.xp_amount).toLocaleString("id-ID")+" XP");
+ form.reset();toast("Berhasil klaim "+rewards.join(" + ")+"!");
+ if(Number(data.chip_amount)>0){await refreshAccount(state.user);await refreshChipHistory()}
+ if(Number(data.xp_amount)>0){const {data:p}=await state.client.from("profiles").select("username,role,player_id,xp").eq("id",state.user.id).single();if(p){state.xp=Number(p.xp||0);updateLevelDisplay()}}
 });
 $("refreshRedeemCodes")?.addEventListener("click",loadRedeemCodes);
 document.addEventListener("click",e=>{if(e.target.closest('[data-menu-page="admin-create-code"]'))loadRedeemCodes()});
@@ -443,7 +444,6 @@ document.addEventListener("click",e=>{if(e.target.closest('[data-menu-page="admi
  if(transferBox&&transfer)transfer.appendChild(transferBox);
  if(friendsBox&&friendsSlot)friendsSlot.appendChild(friendsBox);
  if(historyBox&&historySlot)historySlot.appendChild(historyBox);
-  const adminPanel=$("adminXpPanel"),adminSlot=$("adminToolsSlot");if(adminPanel&&adminSlot)adminSlot.appendChild(adminPanel);
  const options=$("menuOptions"); function showMenuOptions(){options.classList.remove("hidden");menu.querySelectorAll(".menu-page").forEach(p=>p.classList.add("hidden"))}
  document.addEventListener("click",e=>{const b=e.target.closest("[data-menu-page]");if(!b)return;options.classList.add("hidden");menu.classList.remove("hidden");menu.querySelectorAll(".menu-page").forEach(p=>p.classList.add("hidden"));$("menuPage-"+b.dataset.menuPage)?.classList.remove("hidden")});
  menu?.querySelectorAll(".menu-back").forEach(b=>b.addEventListener("click",showMenuOptions));
