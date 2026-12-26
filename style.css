@@ -925,3 +925,19 @@ body.spaceman-open #homeView,body.spaceman-open #mahjongView,body.spaceman-open 
 @keyframes rocketFlame{from{opacity:.45;transform:scaleX(.75) rotate(24deg)}to{opacity:1;transform:scaleX(1.25) rotate(24deg)}}
 @keyframes rocketExplosion{0%{opacity:0;transform:translate(-50%,-50%) scale(.15) rotate(-25deg);filter:blur(8px)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(8deg);filter:blur(0)}70%{opacity:.85;transform:translate(-50%,-50%) scale(1.55)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.1)}}
 @media(prefers-reduced-motion:reduce){.space-astronaut,.space-moon,.space-explosion{animation:none!important;transition:none!important}}
+
+/* Admin menu and redeem code UI */
+.redeem-panel,.redeem-admin-panel{margin:12px 0;padding:16px;border:1px solid #60417d;border-radius:16px;background:linear-gradient(145deg,#1b102b,#100b1b);color:#f7edff}
+.redeem-panel form,.redeem-admin-panel form{display:grid;gap:9px}
+.redeem-panel label,.redeem-admin-panel label{font-size:12px;color:#c9b8dc;font-weight:700}
+.redeem-panel input,.redeem-admin-panel input,.redeem-admin-panel select{width:100%;min-width:0;padding:11px;border:1px solid #59416e;border-radius:9px;background:#0c0814;color:#fff}
+.redeem-admin-panel h3{margin:3px 0 12px;color:#f4d58a}
+.redeem-date-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.redeem-list-head{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px}
+.redeem-list-head button{border:1px solid #70518a;border-radius:8px;padding:7px 11px;background:#261537;color:#fff}
+.redeem-codes-list{display:grid;gap:8px}
+.redeem-code-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid #463256;border-radius:10px;background:#140d20}
+.redeem-code-item div{display:grid;gap:4px;min-width:0}
+.redeem-code-item small{font-size:10px;color:#bca9cf}
+.redeem-code-item span{font-size:10px;color:#f3d68b;white-space:nowrap}
+@media(max-width:520px){.redeem-date-grid{grid-template-columns:1fr}.redeem-code-item{align-items:flex-start;flex-direction:column}}
