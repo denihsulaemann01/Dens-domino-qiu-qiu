@@ -122,7 +122,7 @@ function updateControls(){
 }
 function paintIdleGrid(){
  const pool=Object.keys(symbols).filter(sym=>sym!=='WILD'&&sym!=='SCATTER');
- const grid=Array.from({length:5},()=>Array.from({length:5},()=>pool[Math.floor(Math.random()*pool.length)]));
+ const grid=Array.from({length:7},()=>Array.from({length:5},()=>pool[Math.floor(Math.random()*pool.length)]));
  paint(grid);
 }
 function openGame(){
@@ -148,6 +148,17 @@ function slotSound(kind,index=0){
  else{osc.type='sine';const win=kind==='win';osc.frequency.setValueAtTime(win?660:420+index*55,now);osc.frequency.exponentialRampToValueAtTime(win?990:260+index*35,now+(win?.24:.12));gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(win?.09:.055,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+(win?.34:.16));osc.start(now);osc.stop(now+(win?.36:.18));}
 }
 function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+async function animateCascade(finalGrid,count){
+ const el=$('mahjongGrid');if(!el)return;
+ el.classList.add('tumbling');
+ const cells=Array.from(el.children);
+ cells.forEach((cell,i)=>{cell.style.setProperty('--fall-delay',(i%5)*35+'ms');cell.classList.add('tile-win-flash')});
+ $('mahjongStatus').textContent='TUMBLE BERLANJUT · '+count+' KALI';
+ await delay(turbo?180:420);
+ el.classList.remove('tumbling');
+ cells.forEach(cell=>{cell.classList.remove('tile-win-flash');cell.style.removeProperty('--fall-delay')});
+ await animateReels(finalGrid);
+}
 async function animateReels(finalGrid){
  if(!Array.isArray(finalGrid)||!finalGrid.length)return;
  const rows=finalGrid.length,cols=finalGrid[0].length,el=$('mahjongGrid');
@@ -200,7 +211,9 @@ async function spin(){
    if(error)throw error;
    if(!data?.success)throw new Error('Hasil spin tidak valid.');
    $('mahjongStatus').textContent='Gulungan berputar dari kiri ke kanan...';
-   await animateReels(data.grid);
+   if(Array.isArray(data.initial_grid))await animateReels(data.initial_grid);
+   if(Number(data.cascade_count)>0)await animateCascade(data.grid,Number(data.cascade_count));
+   else await animateReels(data.grid);
    const previousFreeSpins=freeSpins;
    freeSpins=Number(data.free_spins||0);
    const payout=Number(data.payout)||0,multiplier=Number(data.multiplier)||0;
