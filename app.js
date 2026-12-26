@@ -220,7 +220,7 @@ function canPlay(){
 }
 async function refreshAccount(user){
   if(!user){
-    state.user=null;state.profile=null;state.balance=0;state.role=null;state.xp=0;$("adminXpPanel")?.classList.add("hidden");$("adminMenuButton")?.classList.add("hidden");$("claimCodeMenuButton")?.classList.add("hidden");
+    state.user=null;state.profile=null;state.balance=0;state.role=null;state.xp=0;$("adminAddXpMenuButton")?.classList.add("hidden");$("adminAddChipMenuButton")?.classList.add("hidden");$("adminCreateCodeMenuButton")?.classList.add("hidden");$("claimCodeMenuButton")?.classList.add("hidden");
     $("authPanel").classList.remove("hidden");$("accountPanel").classList.add("hidden");$("gamePicker").classList.add("hidden");$("lobbyPanel").classList.add("hidden");$("logoutButton").classList.add("hidden");document.body.classList.remove("logged-in");
     return;
   }
@@ -242,49 +242,32 @@ async function refreshAccount(user){
   $("authPanel").classList.add("hidden");$("accountPanel").classList.remove("hidden");
   $("gamePicker").classList.remove("hidden");$("lobbyPanel").classList.add("hidden");$("logoutButton").classList.remove("hidden");document.body.classList.add("logged-in");
   await refreshChipHistory();
-  if(profile.role==="admin")await loadAdminXpPlayers();else $("adminXpPanel")?.classList.add("hidden");
-  $("adminMenuButton")?.classList.toggle("hidden",profile.role!=="admin");
+  ["adminAddXpMenuButton","adminAddChipMenuButton","adminCreateCodeMenuButton"].forEach(id=>$ (id)?.classList.toggle("hidden",profile.role!=="admin"));
   $("claimCodeMenuButton")?.classList.toggle("hidden",profile.role!=="player");
   setConnection(true,"Login: "+profile.username);
 }
 
-async function loadAdminXpPlayers(){
- const panel=$("adminXpPanel"),list=$("adminXpPlayers");
- if(!panel||state.role!=="admin"||!state.client){panel?.classList.add("hidden");return}
- panel.classList.remove("hidden");list.innerHTML='<p class="hint">Memuat daftar pemain...</p>';
- const {data:players,error}=await state.client.rpc("admin_list_players");
- if(error){list.innerHTML='<p class="hint">Data pemain gagal dimuat: '+escapeHtml(error.message)+'</p>';return}
- $("adminXpTotal").textContent=players.length.toLocaleString("id-ID");
- $("adminXpSum").textContent=players.reduce((n,p)=>n+Number(p.xp||0),0).toLocaleString("id-ID");
- panel.dataset.players=JSON.stringify(players);renderAdminXpPlayers();
-}
-function renderAdminXpPlayers(){
- const list=$("adminXpPlayers"),panel=$("adminXpPanel");if(!list||!panel)return;
- let players=[];try{players=JSON.parse(panel.dataset.players||"[]")}catch{}
- const q=String($("adminXpSearch")?.value||"").trim().toLowerCase();
- players=players.filter(p=>String(p.username||"").toLowerCase().includes(q)||String(p.player_id||"").includes(q));
- if(!players.length){list.innerHTML='<p class="hint">Pemain tidak ditemukan.</p>';return}
- list.innerHTML=players.map(p=>{
-  const xp=Math.min(10000,Math.max(0,Number(p.xp||0))),level=Math.min(100,Math.floor(xp/100)),progress=level>=100?100:xp%100;
-  return '<article class="admin-xp-player"><div class="admin-xp-player-top"><b>'+escapeHtml(p.username)+'</b><small>ID '+escapeHtml(p.player_id)+'</small></div><div class="admin-xp-level"><span>LEVEL '+level+'</span><span>'+xp.toLocaleString("id-ID")+' / 10.000 XP</span></div><div class="admin-xp-bar"><i style="width:'+progress+'%"></i></div><div class="admin-xp-current">Saldo: <b>'+Number(p.balance||0).toLocaleString("id-ID")+' chip</b></div><form class="admin-add-xp" data-player-id="'+Number(p.player_id)+'"><label>Tambah XP</label><input name="amount" type="number" min="1" max="10000" step="1" placeholder="Jumlah XP"><button type="submit">Tambah XP</button></form><form class="admin-add-chip" data-username="'+escapeHtml(p.username)+'"><label>Tambah chip</label><input name="amount" type="number" min="1" step="1" placeholder="Jumlah chip"><button type="submit">Tambah chip</button></form></article>'
- }).join("");
-}
-document.addEventListener("submit",async e=>{
- const xpForm=e.target.closest(".admin-add-xp"),chipForm=e.target.closest(".admin-add-chip");
- if(!xpForm&&!chipForm)return;e.preventDefault();if(state.role!=="admin"||!state.client)return;
- const form=xpForm||chipForm,amount=Number(form.elements.amount.value);
- if(!Number.isSafeInteger(amount)||amount<=0||amount>1000000000){toast("Masukkan jumlah positif yang valid.");return}
- const button=form.querySelector("button"),old=button.textContent;button.disabled=true;button.textContent="Memproses...";
- let data,error;
- if(xpForm)({data,error}=await state.client.rpc("admin_add_player_xp",{p_player_id:Number(form.dataset.playerId),p_amount:amount}));
- else({data,error}=await state.client.rpc("admin_adjust_chips",{p_username:form.dataset.username,p_delta:amount,p_note:"Tambah chip oleh admin"}));
- button.disabled=false;button.textContent=old;
- if(error){toast("Gagal: "+error.message);return}
- toast(xpForm?"Berhasil menambahkan XP.":"Berhasil menambahkan chip.");await loadAdminXpPlayers();
+// --- ADMIN DIRECT ACTIONS: NUMERIC PLAYER ID ONLY ---
+$("adminAddXpForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();if(state.role!=="admin"){toast("Akses admin diperlukan.");return}
+ const form=e.currentTarget,id=Number(form.elements.player_id.value),amount=Number(form.elements.amount.value);
+ if(!Number.isSafeInteger(id)||id<=0||!Number.isSafeInteger(amount)||amount<=0||amount>10000){toast("ID player atau jumlah XP tidak valid.");return}
+ const btn=form.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent="Memproses...";
+ const {data,error}=await state.client.rpc("admin_add_player_xp",{p_player_id:id,p_amount:amount});
+ btn.disabled=false;btn.textContent="Tambah XP";
+ if(error){toast("Gagal menambahkan XP: "+error.message);return}
+ form.reset();toast("Berhasil menambahkan "+Number(data.xp||amount).toLocaleString("id-ID")+" XP ke Player ID "+id+".");
 });
-document.addEventListener("input",e=>{if(e.target.id==="adminXpSearch")renderAdminXpPlayers()});
-document.addEventListener("click",e=>{if(e.target.closest("#adminXpRefresh"))loadAdminXpPlayers()});
-
+$("adminAddChipForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();if(state.role!=="admin"){toast("Akses admin diperlukan.");return}
+ const form=e.currentTarget,id=Number(form.elements.player_id.value),amount=Number(form.elements.amount.value);
+ if(!Number.isSafeInteger(id)||id<=0||!Number.isSafeInteger(amount)||amount<=0||amount>1000000000){toast("ID player atau jumlah chip tidak valid.");return}
+ const btn=form.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent="Memproses...";
+ const {error}=await state.client.rpc("admin_adjust_chips_by_player_id",{p_player_id:id,p_delta:amount,p_note:"Tambah chip oleh admin"});
+ btn.disabled=false;btn.textContent="Tambah Chip";
+ if(error){toast("Gagal menambahkan chip: "+error.message);return}
+ form.reset();toast("Berhasil menambahkan "+amount.toLocaleString("id-ID")+" chip ke Player ID "+id+".");
+});
 async function refreshChipHistory(){
   const el=$("chipHistory");
   if(!state.user){el.innerHTML='<p class="hint">Belum ada riwayat.</p>';return;}
@@ -421,18 +404,18 @@ async function loadRedeemCodes(){
   const start=new Date(c.starts_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});
   const end=new Date(c.expires_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});
   const status=!c.is_active?"Nonaktif":Date.now()<new Date(c.starts_at).getTime()?"Belum aktif":Date.now()>=new Date(c.expires_at).getTime()?"Kedaluwarsa":"Aktif";
-  return '<article class="redeem-code-item"><div><b>'+escapeHtml(c.code)+'</b><small>'+Number(c.reward_amount).toLocaleString("id-ID")+' '+(c.reward_type==="chip"?"Chip":"XP")+' • Diklaim '+Number(c.claim_count||0)+' kali</small><small>'+start+' s/d '+end+'</small></div><span>'+status+'</span></article>';
+  return '<article class="redeem-code-item"><div><b>'+escapeHtml(c.code)+'</b><small>'+Number(c.chip_amount||0).toLocaleString("id-ID")+' Chip + '+Number(c.xp_amount||0).toLocaleString("id-ID")+' XP • Diklaim '+Number(c.claim_count||0)+' kali</small><small>'+start+' s/d '+end+'</small></div><span>'+status+'</span></article>';
  }).join("");
 }
 $("createRedeemForm")?.addEventListener("submit",async e=>{
  e.preventDefault();if(state.role!=="admin"){toast("Khusus admin.");return}
- const form=e.currentTarget,code=form.elements.code.value.trim().toUpperCase(),type=form.elements.reward_type.value,amount=Number(form.elements.reward_amount.value);
+ const form=e.currentTarget,code=form.elements.code.value.trim().toUpperCase(),chip=Number(form.elements.chip_amount.value||0),xp=Number(form.elements.xp_amount.value||0);
  const starts=localDateTimeToISO(form.elements.starts_at.value),expires=localDateTimeToISO(form.elements.expires_at.value);
  if(!/^[A-Z0-9_-]{3,32}$/.test(code)){toast("Kode harus 3–40 karakter: huruf, angka, - atau _.");return}
- if(!Number.isSafeInteger(amount)||amount<=0){toast("Jumlah hadiah tidak valid.");return}
+ if(!Number.isSafeInteger(chip)||chip<0||!Number.isSafeInteger(xp)||xp<0||chip===0&&xp===0){toast("Isi hadiah chip dan/atau XP dengan jumlah valid.");return}
  if(!starts||!expires||new Date(expires)<=new Date(starts)){toast("Tanggal akhir harus setelah tanggal mulai.");return}
  const btn=$("createRedeemButton");btn.disabled=true;btn.textContent="Membuat...";
- const {error}=await state.client.rpc("admin_create_redeem_code",{p_code:code,p_reward_type:type,p_reward_amount:amount,p_starts_at:starts,p_expires_at:expires});
+ const {error}=await state.client.rpc("admin_create_redeem_code",{p_code:code,p_chip_amount:chip,p_xp_amount:xp,p_starts_at:starts,p_expires_at:expires});
  btn.disabled=false;btn.textContent="Buat kode redeem";
  if(error){toast("Gagal membuat kode: "+error.message);return}
  form.reset();toast("Kode redeem berhasil dibuat: "+code);await loadRedeemCodes();
@@ -450,7 +433,7 @@ $("claimRedeemForm")?.addEventListener("submit",async e=>{
  else{const {data:p}=await state.client.from("profiles").select("username,role,player_id,xp").eq("id",state.user.id).single();if(p){state.xp=Number(p.xp||0);updateLevelDisplay()}}
 });
 $("refreshRedeemCodes")?.addEventListener("click",loadRedeemCodes);
-document.addEventListener("click",e=>{if(e.target.closest('[data-menu-page="admin"]'))loadRedeemCodes()});
+document.addEventListener("click",e=>{if(e.target.closest('[data-menu-page="admin-create-code"]'))loadRedeemCodes()});
 
 /* MENU CEPAT, TEMAN, DAN UNDANGAN ROOM */
 (()=>{
