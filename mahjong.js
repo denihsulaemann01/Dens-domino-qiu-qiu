@@ -162,45 +162,61 @@ async function animateCascade(finalGrid,count){
 async function animateReels(finalGrid){
  if(!Array.isArray(finalGrid)||!finalGrid.length)return;
  const rows=finalGrid.length,cols=finalGrid[0].length,el=$('mahjongGrid');
- if(!el)return;slotSound('spin');
+ if(!el)return;
+ slotSound('spin');
  let cells=Array.from(el.children);
  if(cells.length!==rows*cols){paintIdleGrid();cells=Array.from(el.children);}
  const pool=Object.keys(symbols);
  const fast=turbo;
- const tickMs=fast?55:95;
- const baseDuration=fast?850:1850;
- const stagger=fast?190:360;
+ const baseDuration=fast?900:2200;
+ const stagger=fast?145:260;
  el.classList.add('spinning');
  const reels=Array.from({length:cols},(_,col)=>new Promise(resolve=>{
   const reelCells=Array.from({length:rows},(_,row)=>cells[row*cols+col]).filter(Boolean);
-  reelCells.forEach(cell=>cell.classList.add('reel-spinning'));
-  const interval=setInterval(()=>{
+  reelCells.forEach((cell,row)=>{
+   cell.classList.remove('reel-settle','reel-spinning');
+   cell.style.setProperty('--tile-row-delay',(row*18)+'ms');
+   cell.classList.add('reel-spinning');
+  });
+  const started=performance.now(),duration=baseDuration+col*stagger;
+  let interval=null;
+  const tick=()=>{
+   const elapsed=performance.now()-started;
+   const progress=Math.min(1,elapsed/duration);
+   const eased=progress<.72?progress*.72:(.72*.72+(1-Math.pow(1-(progress-.72)/.28,3))*.28);
+   const tickMs=fast?65:Math.round(58+eased*125);
    reelCells.forEach(cell=>{
     const sym=pool[Math.floor(Math.random()*pool.length)];
     setTileVisual(cell,sym);cell.title=sym;
-    cell.className='mahjong-cell reel-spinning'+(sym==='WILD'?' wild':sym==='SCATTER'?' scatter':'');
+    cell.className='mahjong-cell reel-spinning'+(sym==='WILD'?' wild':'')+(sym==='SCATTER'?' scatter':'');
+    cell.style.setProperty('--tile-row-delay',(reelCells.indexOf(cell)*18)+'ms');
    });
-  },tickMs);
-  setTimeout(()=>{
-   clearInterval(interval);
-   reelCells.forEach((cell,row)=>{
-    const sym=finalGrid[row][col];
-    setTileVisual(cell,sym);cell.title=sym;
-    cell.className='mahjong-cell reel-settle'+(sym==='WILD'?' wild':sym==='SCATTER'?' scatter':'');
-   });
-   slotSound('stop',col);resolve();
-  },baseDuration+col*stagger);
+   if(elapsed<duration)interval=setTimeout(tick,tickMs);
+   else{
+    reelCells.forEach((cell,row)=>{
+     const sym=finalGrid[row][col];
+     setTileVisual(cell,sym);cell.title=sym;
+     cell.className='mahjong-cell reel-settle'+(sym==='WILD'?' wild':'')+(sym==='SCATTER'?' scatter':'');
+    });
+    slotSound('stop',col);
+    setTimeout(()=>resolve(),fast?170:360);
+   }
+  };
+  tick();
  }));
  await Promise.all(reels);
  el.classList.remove('spinning');
- cells.forEach(cell=>cell.classList.remove('reel-settle'));
+ cells.forEach(cell=>{
+  cell.classList.remove('reel-settle','reel-spinning');
+  cell.style.removeProperty('--tile-row-delay');
+ });
  lastGrid=finalGrid;
 }
 async function spin(){
  const s=app();
  if(busy||window.__vexaloraMahjongSpinLock||!s?.user||!s.client)return;
- window.__vexaloraMahjongSpinLock=true;
  if(s.role!=='admin'&&freeSpins===0&&Number(s.balance)<bet){window.dominoApp?.toast('Chip tidak cukup.');return}
+ window.__vexaloraMahjongSpinLock=true;
  busy=true;freeSpinSummary=false;if(freeSpins===0){freeSpinTotal=0;if($('mahjongWin'))$('mahjongWin').textContent='0.00';if($('mahjongWinValue'))$('mahjongWinValue').textContent='0.00';}updateControls();
  const batch={spins:0,wins:0,losses:0,total:0,bestMultiplier:0,usedFree:false};
  try{
