@@ -1081,3 +1081,30 @@ body.spaceman-open #homeView,body.spaceman-open #mahjongView,body.spaceman-open 
 .mahjong-cell .dragon-red{font-size:1.2em;color:#cf2928}.mahjong-cell .dragon-green{font-size:1.2em;color:#187b4b}.mahjong-cell .dragon-white{font-size:1.1em;color:#4d6b83;text-shadow:0 1px #fff,0 0 2px #355}
 .mahjong-cell .flower{font-size:1.15em;color:#b82e38}.mahjong-cell .season{font-size:1.15em;color:#28724e}
 .mahjong-grid.spinning .mahjong-cell{filter:blur(.25px)}
+
+
+/* Smooth reel momentum + soft landing */
+.mahjong-grid{perspective:900px;transform:translateZ(0)}
+.mahjong-grid.spinning .mahjong-cell{
+ animation:mahjongReelFlow .22s cubic-bezier(.42,0,.58,1) infinite alternate;
+ will-change:transform,filter;
+ backface-visibility:hidden;
+}
+.mahjong-grid.spinning .mahjong-cell:nth-child(5n + 1){animation-duration:.19s}
+.mahjong-grid.spinning .mahjong-cell:nth-child(5n + 2){animation-duration:.22s}
+.mahjong-grid.spinning .mahjong-cell:nth-child(5n + 3){animation-duration:.25s}
+.mahjong-grid.spinning .mahjong-cell:nth-child(5n + 4){animation-duration:.28s}
+.mahjong-grid.spinning .mahjong-cell:nth-child(5n){animation-duration:.31s}
+.mahjong-cell.reel-spinning{filter:blur(.65px) saturate(.92)}
+.mahjong-cell.reel-settle{animation:mahjongSoftLand .42s cubic-bezier(.18,.82,.28,1.22) both}
+@keyframes mahjongReelFlow{
+ 0%{transform:translate3d(0,-13%,0) rotateX(7deg) scale(.985);filter:brightness(.94)}
+ 100%{transform:translate3d(0,13%,0) rotateX(-7deg) scale(1.015);filter:brightness(1.08)}
+}
+@keyframes mahjongSoftLand{
+ 0%{transform:translate3d(0,-22%,0) scale(.94);filter:brightness(1.22)}
+ 58%{transform:translate3d(0,4%,0) scale(1.025);filter:brightness(1.08)}
+ 78%{transform:translate3d(0,-2%,0) scale(.995)}
+ 100%{transform:translate3d(0,0,0) scale(1);filter:brightness(1)}
+}
+.mahjong-cell{will-change:transform;transition:filter .2s ease,box-shadow .2s ease}
